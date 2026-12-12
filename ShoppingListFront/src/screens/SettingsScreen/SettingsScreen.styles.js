@@ -6,6 +6,9 @@ export const makeStyles = colors => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  keyboard: {
+    flex: 1,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.background,

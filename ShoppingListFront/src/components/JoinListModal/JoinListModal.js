@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Modal,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { joinListByCode } from '../../services/api';
 import { extractInviteCode } from '../../services/inviteCode';
@@ -57,7 +59,11 @@ const JoinListModal = ({ visible, onClose, onJoined }) => {
       animationType="slide"
       onRequestClose={onClose}
     >
-      <View style={styles.modalOverlay}>
+      <KeyboardAvoidingView
+        style={styles.modalOverlay}
+        // מקצה לקצה אנדרואיד לא מקטין את החלון בשביל המקלדת: הגיליון עולה מעליה בעצמו
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
         <View style={[styles.modalContent, sheetInset]}>
           <View style={styles.sheetHandle} testID="sheet_handle" />
           <Text style={styles.modalTitle}>הצטרפות לרשימה</Text>
@@ -93,7 +99,7 @@ const JoinListModal = ({ visible, onClose, onJoined }) => {
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

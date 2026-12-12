@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { TouchableOpacity as GHTouchableOpacity } from 'react-native-gesture-handler';
 import DraggableFlatList from 'react-native-draggable-flatlist';
@@ -828,27 +830,34 @@ const EditDepartmentsScreen = ({ route, navigation }) => {
       {/* בלי dragHitSlop: במסך הרשימה הוא מגביל את תחילת הגרירה לרצועת הידית כדי
           שהמשיכה לריענון לא תיבלע. כאן אין RefreshControl, והגרירה מתחילה רק
           בלחיצה ארוכה על הידית, כך שאין מה להגן עליו */}
-      <DraggableFlatList
-        testID="edit_departments_list"
-        data={data}
-        keyExtractor={row => row.key}
-        onDragEnd={({ data: next }) => setOrder(next.map(row => row.key))}
-        renderItem={({ item, drag, isActive }) => renderRow(item, { drag, isActive })}
-        ListHeaderComponent={
-          <Text style={styles.hint}>
-            גוררים בידית שבצד כדי לשנות את הסדר, ולוחצים על ✎ כדי לשנות שם או
-            אייקון. לחיצה ארוכה על מחלקה שהוספתם מוחקת אותה. הסדר נשמר לרשימה
-            הזו, וכל המשתתפים ברשימה רואים אותו.
-          </Text>
-        }
-        ListFooterComponent={footer}
-        containerStyle={styles.listContainer}
-        contentContainerStyle={[
-          styles.listContent,
-          { paddingBottom: styles.listContent.paddingBottom + bottomInset },
-        ]}
-        keyboardShouldPersistTaps="handled"
-      />
+      {/* מקצה לקצה אנדרואיד לא מקטין את החלון בשביל המקלדת: הרשימה מתקצרת מעליה,
+          כך ששדה השם (בשורה או בטופס ההוספה שבתחתית) והכפתורים שלו נשארים גלויים */}
+      <KeyboardAvoidingView
+        style={styles.keyboard}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <DraggableFlatList
+          testID="edit_departments_list"
+          data={data}
+          keyExtractor={row => row.key}
+          onDragEnd={({ data: next }) => setOrder(next.map(row => row.key))}
+          renderItem={({ item, drag, isActive }) => renderRow(item, { drag, isActive })}
+          ListHeaderComponent={
+            <Text style={styles.hint}>
+              גוררים בידית שבצד כדי לשנות את הסדר, ולוחצים על ✎ כדי לשנות שם או
+              אייקון. לחיצה ארוכה על מחלקה שהוספתם מוחקת אותה. הסדר נשמר לרשימה
+              הזו, וכל המשתתפים ברשימה רואים אותו.
+            </Text>
+          }
+          ListFooterComponent={footer}
+          containerStyle={styles.listContainer}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: styles.listContent.paddingBottom + bottomInset },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        />
+      </KeyboardAvoidingView>
 
       <EmojiPicker
         visible={!!picker}

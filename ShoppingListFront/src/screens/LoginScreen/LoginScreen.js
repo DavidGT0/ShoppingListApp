@@ -20,6 +20,7 @@ import { login, register, requestPasswordReset } from '../../services/auth';
 import { MIN_PASSWORD_LENGTH } from '../../services/validation';
 import useSheetInsetStyle from '../../hooks/useSheetInsetStyle';
 import StatusBarBackdrop from '../../components/StatusBarBackdrop/StatusBarBackdrop';
+import useStatusBarBand from '../../hooks/useStatusBarBand';
 
 const LoginScreen = ({ onLoginSuccess }) => {
   const styles = useStyles(makeStyles);
@@ -27,6 +28,7 @@ const LoginScreen = ({ onLoginSuccess }) => {
   // מקצה לקצה: פס הכותרת נפרש מתחת לשורת המצב, והתוכן האחרון נשאר מעל פס הניווט
   const insets = useSafeAreaInsets();
   const sheetInset = useSheetInsetStyle();
+  const { bandVisible, onScroll, onHeaderLayout } = useStatusBarBand();
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -124,9 +126,12 @@ const LoginScreen = ({ onLoginSuccess }) => {
           { paddingBottom: styles.scrollContent.padding + insets.bottom },
         ]}
         keyboardShouldPersistTaps="handled"
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
         <LinearGradient
           testID="login_header_gradient"
+          onLayout={onHeaderLayout}
           colors={colors.headerGradient}
           useAngle
           angle={135}
@@ -255,7 +260,7 @@ const LoginScreen = ({ onLoginSuccess }) => {
       </ScrollView>
 
       {/* המסך כולו נגלל: הפס הקבוע נשאר מאחורי שורת המצב כשפס הלוגו זז ממנה */}
-      <StatusBarBackdrop />
+      <StatusBarBackdrop visible={bandVisible} />
 
       {/* שכחתי סיסמה - שליחת קישור איפוס למייל */}
       <Modal
@@ -267,7 +272,11 @@ const LoginScreen = ({ onLoginSuccess }) => {
         animationType="slide"
         onRequestClose={closeForgot}
       >
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
+          // מקצה לקצה אנדרואיד לא מקטין את החלון בשביל המקלדת: הגיליון עולה מעליה בעצמו
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
           <View style={[styles.modalContent, sheetInset]}>
             <View style={styles.sheetHandle} testID="sheet_handle" />
             <Text style={styles.modalTitle}>איפוס סיסמה</Text>
@@ -314,7 +323,7 @@ const LoginScreen = ({ onLoginSuccess }) => {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </KeyboardAvoidingView>
   );

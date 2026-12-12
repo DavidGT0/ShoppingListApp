@@ -570,12 +570,14 @@ describe('no deprecated window colour APIs, R8 on, version 1.2', () => {
 });
 
 // מסכים שנגללים כולם (הגדרות, כניסה): כשהכותרת הכהה נגללת מתחת לשורת המצב, רקע קבוע
-// בצבע הכהה של מעבר הצבעים נשאר מאחורי האייקונים הבהירים
-describe('a fixed status bar backdrop on screens that scroll as a whole', () => {
+// בצבע הכהה של מעבר הצבעים נשאר מאחורי האייקונים הבהירים. לפני הגלילה הכותרת עצמה
+// מתחת לשורת המצב, והפס לא מוצג (אחרת נראה תפר על מעבר הצבעים)
+describe('a status bar band once the header scrolls away (Settings, Login)', () => {
   const { light, dark } = require('../src/theme/palettes');
   const { ThemeProvider } = require('../src/theme/ThemeContext');
   const AsyncStorage = require('@react-native-async-storage/async-storage').default;
   const { ScrollView } = require('react-native');
+  const HEADER = { x: 0, y: 0, width: 360, height: 200 };
 
   const inScrollView = node => {
     let c = node.parent;
@@ -585,9 +587,22 @@ describe('a fixed status bar backdrop on screens that scroll as a whole', () => 
     }
     return false;
   };
+  const band = tree => hostById(tree, 'status_bar_backdrop');
+  const layoutHeader = async (tree, headerId) => {
+    await act(async () => {
+      byId(tree, headerId).props.onLayout({ nativeEvent: { layout: HEADER } });
+    });
+  };
+  const scrollTo = async (tree, y) => {
+    const scroll = tree.root.findByType(ScrollView);
+    expect(scroll.props.scrollEventThrottle).toBeGreaterThan(0);
+    await act(async () => {
+      scroll.props.onScroll({ nativeEvent: { contentOffset: { x: 0, y } } });
+    });
+  };
 
-  const expectBackdrop = (tree, palette) => {
-    const backdrop = hostById(tree, 'status_bar_backdrop');
+  const expectBand = (tree, palette) => {
+    const backdrop = band(tree);
     expect(backdrop).toBeTruthy();
     const style = flat(backdrop);
     expect(style.position).toBe('absolute');
@@ -597,7 +612,10 @@ describe('a fixed status bar backdrop on screens that scroll as a whole', () => 
     expect(style.height).toBe(INSETS.top);
     expect(style.zIndex).toBeGreaterThan(0);
     expect(style.backgroundColor).toBe(palette.headerGradient[0]);
+    // לא לחיץ ולא נקרא ב-TalkBack
     expect(backdrop.props.pointerEvents).toBe('none');
+    expect(backdrop.props.importantForAccessibility).toBe('no-hide-descendants');
+    expect(backdrop.props.accessibilityElementsHidden).toBe(true);
     // לא חלק מהתוכן הנגלל
     expect(inScrollView(backdrop)).toBe(false);
   };
@@ -609,13 +627,152 @@ describe('a fixed status bar backdrop on screens that scroll as a whole', () => 
     return tree;
   };
 
-  test.each([
-    ['Settings', () => <SettingsScreen onLogout={jest.fn()} />],
-    ['Login', () => <LoginScreen onLoginSuccess={jest.fn()} />],
-  ])('%s keeps a dark backdrop under the status bar in both themes', async (name, el) => {
-    expectBackdrop(await render(el()), light);
-    expectBackdrop(await themed(el(), 'light'), light);
-    expectBackdrop(await themed(el(), 'dark'), dark);
+  const cases = [
+    ['Settings', () => <SettingsScreen onLogout={jest.fn()} />, 'settings_header'],
+    ['Login', () => <LoginScreen onLoginSuccess={jest.fn()} />, 'login_header_gradient'],
+  ];
+
+  test.each(cases)(
+    '%s: no band while the header is under the status bar, the band once it scrolls away',
+    async (name, el, headerId) => {
+      const tree = await render(el());
+      // לפני מדידת הכותרת ובלי גלילה: אין פס
+      expect(band(tree)).toBeUndefined();
+      await layoutHeader(tree, headerId);
+      await scrollTo(tree, 0);
+      expect(band(tree)).toBeUndefined();
+      // הכותרת עדיין מכסה את שורת המצב (100 + 24 <= 200)
+      await scrollTo(tree, 100);
+      expect(band(tree)).toBeUndefined();
+      // הכותרת יצאה מאחורי שורת המצב
+      await scrollTo(tree, 300);
+      expectBand(tree, light);
+      // חזרה למעלה: הפס נעלם שוב
+      await scrollTo(tree, 0);
+      expect(band(tree)).toBeUndefined();
+    },
+  );
+
+  test.each(cases)(
+    '%s: a gap above the header (content centred) also shows the band',
+    async (name, el, headerId) => {
+      const tree = await render(el());
+      await act(async () => {
+        byId(tree, headerId).props.onLayout({
+          nativeEvent: { layout: { ...HEADER, y: 60 } },
+        });
+      });
+      await scrollTo(tree, 0);
+      expectBand(tree, light);
+    },
+  );
+
+  test.each(cases)('%s: the band takes the dark stop of the theme in use', async (name, el, headerId) => {
+    for (const [mode, palette] of [
+      ['light', light],
+      ['dark', dark],
+    ]) {
+      const tree = await themed(el(), mode);
+      await layoutHeader(tree, headerId);
+      await scrollTo(tree, 300);
+      expectBand(tree, palette);
+    }
     await AsyncStorage.removeItem('@theme_mode');
   });
+});
+
+// מקצה לקצה אנדרואיד לא מקטין את החלון בשביל המקלדת: KeyboardAvoidingView בכל מקום
+// שיש בו שדה, כדי שהשדה והכפתורים שלו יישארו מעל המקלדת
+describe('keyboard avoidance under edge-to-edge', () => {
+  const { KeyboardAvoidingView } = require('react-native');
+  // מודאל הוא חלון נפרד באנדרואיד: KeyboardAvoidingView של המסך שמתחתיו לא מזיז אותו,
+  // לכן ה-KeyboardAvoidingView צריך להיות בתוך המודאל עצמו
+  const insideKav = node => {
+    let c = node.parent;
+    while (c) {
+      if (c.type === KeyboardAvoidingView) return true;
+      if (c.type === Modal) return false;
+      c = c.parent;
+    }
+    return false;
+  };
+  const expectAvoided = (tree, ids) =>
+    ids.forEach(id => {
+      const node = hostById(tree, id);
+      expect(node).toBeTruthy();
+      expect(insideKav(node)).toBe(true);
+    });
+  const expectAllInputsAvoided = tree => {
+    const inputs = tree.root.findAllByType(TextInput);
+    expect(inputs.length).toBeGreaterThan(0);
+    inputs.forEach(input => expect(insideKav(input)).toBe(true));
+  };
+  // לחיצה על כפתור לפי הטקסט שבו (לכפתור "שנה סיסמה" אין testID)
+  const pressText = async (tree, text) => {
+    let node = textNode(tree, text);
+    while (node && !node.props.onPress) node = node.parent;
+    await act(async () => {
+      node.props.onPress();
+    });
+  };
+
+  test('the join sheet', async () => {
+    const tree = await render(
+      <JoinListModal visible onClose={jest.fn()} onJoined={jest.fn()} />,
+    );
+    expectAvoided(tree, ['join_code_input', 'join_submit_button']);
+  });
+
+  test('the My Lists rename sheet', async () => {
+    const tree = await render(<MyListsScreen navigation={nav()} />);
+    await press(tree, 'list_menu_1');
+    await press(tree, 'menu_rename');
+    expectAvoided(tree, ['rename_save_button']);
+    const renameInput = tree.root.findAll(
+      n => n.type === TextInput && n.props.value === 'שלי',
+    )[0];
+    expect(renameInput).toBeTruthy();
+    expect(insideKav(renameInput)).toBe(true);
+  });
+
+  test('the Login reset sheet', async () => {
+    const tree = await render(<LoginScreen onLoginSuccess={jest.fn()} />);
+    await press(tree, 'forgot_password_link');
+    expectAvoided(tree, ['forgot_email_input', 'forgot_send_button']);
+  });
+
+  test('every Settings form', async () => {
+    const tree = await render(<SettingsScreen onLogout={jest.fn()} />);
+    await press(tree, 'edit_username_button');
+    await pressText(tree, 'שנה סיסמה');
+    await press(tree, 'delete_account_button');
+    expectAvoided(tree, [
+      'username_input_settings',
+      'save_username_button',
+      'delete_account_password',
+    ]);
+    // שינוי סיסמה (3 שדות), שם משתמש ומחיקת חשבון
+    expect(tree.root.findAllByType(TextInput)).toHaveLength(5);
+    expectAllInputsAvoided(tree);
+  });
+
+  test('the Edit departments add form in the list footer', async () => {
+    getListCategories.mockResolvedValueOnce({ custom: [], layout: [] });
+    const tree = await render(screens.EditDepartments.el());
+    await press(tree, 'add_department_button');
+    expectAvoided(tree, ['new_department_input', 'new_department_save']);
+  });
+});
+
+// גיליון עריכה גבוה (טלפון קטן, הרבה מחלקות) לא נגלל אל מתחת לשורת המצב
+test('EditItemModal: a tall sheet stops below the status bar', async () => {
+  const { ScrollView } = require('react-native');
+  const tree = await render(
+    <EditItemModal visible item={{ id: 1, name: 'חלב' }} onSave={jest.fn()} onClose={jest.fn()} />,
+  );
+  const outer = tree.root
+    .findAllByType(ScrollView)
+    .find(s => StyleSheet.flatten(s.props.contentContainerStyle)?.justifyContent === 'flex-end');
+  expect(outer).toBeTruthy();
+  expect(StyleSheet.flatten(outer.props.contentContainerStyle).paddingTop).toBe(INSETS.top);
 });

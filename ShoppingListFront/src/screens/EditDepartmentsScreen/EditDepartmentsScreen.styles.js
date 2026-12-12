@@ -75,6 +75,9 @@ export const makeStyles = colors =>
     },
 
     /* הרשימה */
+    keyboard: {
+      flex: 1,
+    },
     listContainer: {
       flex: 1,
     },
