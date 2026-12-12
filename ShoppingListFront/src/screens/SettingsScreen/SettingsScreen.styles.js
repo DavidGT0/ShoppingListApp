@@ -79,9 +79,8 @@ export const makeStyles = colors => StyleSheet.create({
     color: colors.text.inverse,
     fontWeight: '700',
   },
-  // מימין לשמאל: התווית מימין, הערך אחריה ו"ערוך" בצד שמאל
   userInfo: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 12,
   },
@@ -166,7 +165,6 @@ export const makeStyles = colors => StyleSheet.create({
     color: colors.text.primary,
     textAlign: 'right',
   },
-  // נשאר row: השמירה (הראשונה בקוד) משמאל והביטול מימין, כמו בגיליונות
   formButtonsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

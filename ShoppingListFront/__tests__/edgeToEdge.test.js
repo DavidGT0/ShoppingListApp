@@ -399,11 +399,12 @@ describe('right-to-left mirroring', () => {
     expect(flat(name).textAlign).toBe('right');
   });
 
-  test('My Lists create card: the field on the right, + on its left', async () => {
+  // המיקום שאושר בעיצוב: הכפתור + מימין לשדה (שורה רגילה, השדה ראשון בקוד)
+  test('My Lists create card keeps the approved look: + on the right of the field', async () => {
     const tree = await render(<MyListsScreen navigation={nav()} />);
     const input = byId(tree, 'new_list_input');
     const row = up(input, st => st.flexDirection !== undefined);
-    expect(flat(row).flexDirection).toBe('row-reverse');
+    expect(flat(row).flexDirection).toBe('row');
   });
 
   test('Login field titles and fields are right-aligned', async () => {
@@ -420,13 +421,14 @@ describe('right-to-left mirroring', () => {
     });
   });
 
-  test('sheet button rows read right-to-left: cancel on the right', async () => {
+  // סדר הכפתורים בגיליונות נשאר כמו שאושר לפני 1.2 (שורה רגילה)
+  test('sheet button rows keep their approved order', async () => {
     const check = async (tree, cancelLabel = 'ביטול') => {
       const cancel = tree.root.findAll(
         n => n.props.accessibilityLabel === cancelLabel && typeof n.type === 'string',
       )[0];
       const row = up(cancel, st => st.flexDirection !== undefined);
-      expect(flat(row).flexDirection).toBe('row-reverse');
+      expect(flat(row).flexDirection).toBe('row');
     };
     await check(
       await render(<JoinListModal visible onClose={jest.fn()} onJoined={jest.fn()} />),
@@ -445,7 +447,7 @@ describe('right-to-left mirroring', () => {
     await check(login);
   });
 
-  test('Settings: title, section titles and info rows read right-to-left', async () => {
+  test('Settings: title and section titles on the right; info rows keep their approved look', async () => {
     const tree = await render(<SettingsScreen onLogout={jest.fn()} />);
     const header = byId(tree, 'settings_header');
     expect(flat(header).flexDirection).toBe('row-reverse');
@@ -453,9 +455,10 @@ describe('right-to-left mirroring', () => {
     ['ערכת צבעים', 'פרטי משתמש', 'אבטחה', 'מחיקת חשבון'].forEach(title => {
       expect(flat(textNode(tree, title)).textAlign).toBe('right');
     });
+    // "ערוך" נשאר במקומו מלפני 1.2 (שורה רגילה)
     const label = textNode(tree, 'שם משתמש:');
     expect(flat(up(label, st => st.flexDirection !== undefined)).flexDirection).toBe(
-      'row-reverse',
+      'row',
     );
     // הפעולה הראשית משמאל והביטול מימין, כמו בגיליונות (שורה רגילה: שמירה ראשונה בקוד)
     await press(tree, 'edit_username_button');
@@ -470,12 +473,13 @@ describe('right-to-left mirroring', () => {
     expect(order).toEqual(ids);
   });
 
-  test('the add-item bar: the field on the right with right-aligned text, + on its left', async () => {
+  // הטקסט בשדה מיושר לימין; הכפתור + נשאר מימין לשדה כמו בעיצוב שאושר
+  test('the add-item bar: right-aligned text, + stays on the right of the field', async () => {
     const tree = await render(<AddItemInput onAdd={jest.fn()} listId={1} />);
     const input = byId(tree, 'add_item_input');
     expect(flat(input).textAlign).toBe('right');
     const row = up(input, st => st.flexDirection !== undefined);
-    expect(flat(row).flexDirection).toBe('row-reverse');
+    expect(flat(row).flexDirection).toBe('row');
   });
 
   test('purchased actions read right-to-left: restore first, on the right', async () => {
@@ -506,7 +510,8 @@ describe('no deprecated window colour APIs, R8 on, version 1.2', () => {
     const statusBar = app.match(/<StatusBar[\s\S]*?\/>/);
     expect(statusBar).toBeTruthy();
     expect(statusBar[0]).not.toMatch(/backgroundColor/);
-    expect(statusBar[0]).toMatch(/barStyle/);
+    // בכל המסכים בראש המסך כותרת כהה במעבר צבעים: אייקונים בהירים בשתי הערכות
+    expect(statusBar[0]).toMatch(/barStyle="light-content"/);
   });
 
   test('no android resource sets statusBarColor or navigationBarColor', () => {

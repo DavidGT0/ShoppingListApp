@@ -165,9 +165,8 @@ export const makeStyles = colors => StyleSheet.create({
     lineHeight: 20,
     marginBottom: 16,
   },
-  // ביטול מימין והשליחה משמאל (row-reverse: הראשון בקוד בצד ימין)
   modalButtons: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     gap: 12,
     marginTop: 16,
   },
