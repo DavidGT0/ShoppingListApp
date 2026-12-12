@@ -19,6 +19,7 @@ import { useStyles, useTheme } from '../../theme/ThemeContext';
 import { login, register, requestPasswordReset } from '../../services/auth';
 import { MIN_PASSWORD_LENGTH } from '../../services/validation';
 import useSheetInsetStyle from '../../hooks/useSheetInsetStyle';
+import StatusBarBackdrop from '../../components/StatusBarBackdrop/StatusBarBackdrop';
 
 const LoginScreen = ({ onLoginSuccess }) => {
   const styles = useStyles(makeStyles);
@@ -252,6 +253,9 @@ const LoginScreen = ({ onLoginSuccess }) => {
           <Text style={styles.securityText}>🔒 הסיסמא שלך מוצפנת ומאובטחת</Text>
         </View>
       </ScrollView>
+
+      {/* המסך כולו נגלל: הפס הקבוע נשאר מאחורי שורת המצב כשפס הלוגו זז ממנה */}
+      <StatusBarBackdrop />
 
       {/* שכחתי סיסמה - שליחת קישור איפוס למייל */}
       <Modal

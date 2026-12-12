@@ -20,6 +20,7 @@ import {
   deleteAccount,
 } from '../../services/auth';
 import { MIN_PASSWORD_LENGTH } from '../../services/validation';
+import StatusBarBackdrop from '../../components/StatusBarBackdrop/StatusBarBackdrop';
 
 const SettingsScreen = ({ onLogout }) => {
   const styles = useStyles(makeStyles);
@@ -169,7 +170,7 @@ const SettingsScreen = ({ onLogout }) => {
     );
   };
 
-  return (
+  const page = (
     <ScrollView style={styles.container}>
       {/* ההגדרות הן לשונית בתפריט התחתון - אין צורך בכפתור "חזור" */}
       {/* כותרת במעבר צבעים, כמו במסכי הרשימות */}
@@ -435,6 +436,14 @@ const SettingsScreen = ({ onLogout }) => {
         )}
       </View>
     </ScrollView>
+  );
+
+  // המסך כולו נגלל: הפס הקבוע נשאר מאחורי שורת המצב כשהכותרת הכהה זזה ממנה
+  return (
+    <View style={styles.screen}>
+      {page}
+      <StatusBarBackdrop />
+    </View>
   );
 };
 

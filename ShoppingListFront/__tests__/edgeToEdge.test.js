@@ -447,7 +447,7 @@ describe('right-to-left mirroring', () => {
     await check(login);
   });
 
-  test('Settings: title and section titles on the right; info rows keep their approved look', async () => {
+  test('Settings: title, section titles and detail rows read right-to-left', async () => {
     const tree = await render(<SettingsScreen onLogout={jest.fn()} />);
     const header = byId(tree, 'settings_header');
     expect(flat(header).flexDirection).toBe('row-reverse');
@@ -455,11 +455,28 @@ describe('right-to-left mirroring', () => {
     ['ערכת צבעים', 'פרטי משתמש', 'אבטחה', 'מחיקת חשבון'].forEach(title => {
       expect(flat(textNode(tree, title)).textAlign).toBe('right');
     });
-    // "ערוך" נשאר במקומו מלפני 1.2 (שורה רגילה)
-    const label = textNode(tree, 'שם משתמש:');
-    expect(flat(up(label, st => st.flexDirection !== undefined)).flexDirection).toBe(
-      'row',
-    );
+    // שורות הפרטים: התווית בקצה הימני, אחריה הערך ו"ערוך" בקצה השמאלי.
+    // row-reverse עם סדר המקור תווית, ערך, ערוך => הראשון בקוד הכי ימינה
+    ['שם משתמש:', 'אימייל:'].forEach(text => {
+      const label = textNode(tree, text);
+      const row = up(label, st => st.flexDirection !== undefined);
+      expect(flat(row).flexDirection).toBe('row-reverse');
+    });
+    const userRow = up(textNode(tree, 'שם משתמש:'), st => st.flexDirection !== undefined);
+    const sequence = userRow
+      .findAll(
+        n =>
+          typeof n.type === 'string' &&
+          (n.props.testID === 'edit_username_button' ||
+            ['שם משתמש:', 'bob'].includes(n.props.children)),
+      )
+      .map(n => n.props.testID || n.props.children);
+    expect(sequence).toEqual(['שם משתמש:', 'bob', 'edit_username_button']);
+    const emailRow = up(textNode(tree, 'אימייל:'), st => st.flexDirection !== undefined);
+    const emailTexts = emailRow
+      .findAll(n => typeof n.type === 'string' && typeof n.props.children === 'string')
+      .map(n => n.props.children);
+    expect(emailTexts).toEqual(['אימייל:', 'bob@example.com']);
     // הפעולה הראשית משמאל והביטול מימין, כמו בגיליונות (שורה רגילה: שמירה ראשונה בקוד)
     await press(tree, 'edit_username_button');
     const ids = ['save_username_button', 'cancel_username_button'];
@@ -482,7 +499,8 @@ describe('right-to-left mirroring', () => {
     expect(flat(row).flexDirection).toBe('row');
   });
 
-  test('purchased actions read right-to-left: restore first, on the right', async () => {
+  // הסדר שלפני 1.2 נשאר (המשתמש לא דיווח עליו)
+  test('purchased actions keep their pre-1.2 order', async () => {
     const tree = await render(
       <PurchasedItemsSection
         items={[{ id: 3, name: 'לחם', amount: 1, purchased: true }]}
@@ -496,7 +514,7 @@ describe('right-to-left mirroring', () => {
     );
     const restore = hostById(tree, 'restore_all_button');
     expect(flat(up(restore, st => st.flexDirection !== undefined)).flexDirection).toBe(
-      'row-reverse',
+      'row',
     );
   });
 });
@@ -548,5 +566,56 @@ describe('no deprecated window colour APIs, R8 on, version 1.2', () => {
     expect(read('android/app/proguard-rules.pro')).toMatch(
       /-keep class com\.BV\.LinearGradient\.\*\* \{ \*; \}/,
     );
+  });
+});
+
+// מסכים שנגללים כולם (הגדרות, כניסה): כשהכותרת הכהה נגללת מתחת לשורת המצב, רקע קבוע
+// בצבע הכהה של מעבר הצבעים נשאר מאחורי האייקונים הבהירים
+describe('a fixed status bar backdrop on screens that scroll as a whole', () => {
+  const { light, dark } = require('../src/theme/palettes');
+  const { ThemeProvider } = require('../src/theme/ThemeContext');
+  const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+  const { ScrollView } = require('react-native');
+
+  const inScrollView = node => {
+    let c = node.parent;
+    while (c) {
+      if (c.type === ScrollView) return true;
+      c = c.parent;
+    }
+    return false;
+  };
+
+  const expectBackdrop = (tree, palette) => {
+    const backdrop = hostById(tree, 'status_bar_backdrop');
+    expect(backdrop).toBeTruthy();
+    const style = flat(backdrop);
+    expect(style.position).toBe('absolute');
+    expect(style.top).toBe(0);
+    expect(style.left).toBe(0);
+    expect(style.right).toBe(0);
+    expect(style.height).toBe(INSETS.top);
+    expect(style.zIndex).toBeGreaterThan(0);
+    expect(style.backgroundColor).toBe(palette.headerGradient[0]);
+    expect(backdrop.props.pointerEvents).toBe('none');
+    // לא חלק מהתוכן הנגלל
+    expect(inScrollView(backdrop)).toBe(false);
+  };
+
+  const themed = async (element, mode) => {
+    await AsyncStorage.setItem('@theme_mode', mode);
+    const tree = await render(<ThemeProvider>{element}</ThemeProvider>);
+    await act(async () => {});
+    return tree;
+  };
+
+  test.each([
+    ['Settings', () => <SettingsScreen onLogout={jest.fn()} />],
+    ['Login', () => <LoginScreen onLoginSuccess={jest.fn()} />],
+  ])('%s keeps a dark backdrop under the status bar in both themes', async (name, el) => {
+    expectBackdrop(await render(el()), light);
+    expectBackdrop(await themed(el(), 'light'), light);
+    expectBackdrop(await themed(el(), 'dark'), dark);
+    await AsyncStorage.removeItem('@theme_mode');
   });
 });

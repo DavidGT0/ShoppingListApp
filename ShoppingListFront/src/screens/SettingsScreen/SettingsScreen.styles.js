@@ -1,6 +1,11 @@
 ﻿import { StyleSheet } from 'react-native';
 
 export const makeStyles = colors => StyleSheet.create({
+  // עוטף את הגלילה ואת הפס הקבוע מאחורי שורת המצב
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -79,8 +84,10 @@ export const makeStyles = colors => StyleSheet.create({
     color: colors.text.inverse,
     fontWeight: '700',
   },
+  // מימין לשמאל: התווית בקצה הימני, אחריה הערך ו"ערוך" בקצה השמאלי
+  // (row-reverse: הראשון בקוד בצד ימין)
   userInfo: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     marginBottom: 12,
   },

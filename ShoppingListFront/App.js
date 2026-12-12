@@ -29,6 +29,7 @@ import { isAuthenticated } from './src/services/auth';
 import { setSessionExpiredHandler, wakeUpServer } from './src/services/http';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
+import StatusBarBackdrop from './src/components/StatusBarBackdrop/StatusBarBackdrop';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -146,41 +147,41 @@ function AppContent() {
   // כראוי במסכים מסוימים, במיוחד לאחר ניווט.
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      {isLoading || !ready ? (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-            backgroundColor: colors.background,
-          }}
-        >
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
-      ) : (
-        <SafeAreaProvider>
-          {/* מקצה לקצה: שורת המצב שקופה מעל הכותרות (בלי backgroundColor, שממופה
-              ל-setStatusBarColor שהוצא משימוש באנדרואיד 15). בראש כל מסך יש כותרת כהה
-              במעבר צבעים, ולכן האייקונים בהירים בשתי הערכות */}
-          <StatusBar barStyle="light-content" />
-          {!isLoggedIn ? (
-            <LoginScreen onLoginSuccess={() => setIsLoggedIn(true)} />
-          ) : (
-            <NavigationContainer theme={navTheme}>
-              <Stack.Navigator screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="Main">
-                  {props => (
-                    <MainTabNavigator
-                      {...props}
-                      onLogout={() => setIsLoggedIn(false)}
-                    />
-                  )}
-                </Stack.Screen>
-              </Stack.Navigator>
-            </NavigationContainer>
-          )}
-        </SafeAreaProvider>
-      )}
+      <SafeAreaProvider>
+        {/* מקצה לקצה: שורת המצב שקופה מעל הכותרות (בלי backgroundColor, שממופה
+            ל-setStatusBarColor שהוצא משימוש באנדרואיד 15). בראש כל מסך יש כותרת כהה
+            במעבר צבעים, ולכן האייקונים בהירים בשתי הערכות - כבר ממסך הטעינה */}
+        <StatusBar barStyle="light-content" />
+        {isLoading || !ready ? (
+          <View
+            style={{
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+              backgroundColor: colors.background,
+            }}
+          >
+            <ActivityIndicator size="large" color={colors.primary} />
+            {/* רקע כהה מאחורי האייקונים הבהירים (אין כאן כותרת) */}
+            <StatusBarBackdrop />
+          </View>
+        ) : !isLoggedIn ? (
+          <LoginScreen onLoginSuccess={() => setIsLoggedIn(true)} />
+        ) : (
+          <NavigationContainer theme={navTheme}>
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="Main">
+                {props => (
+                  <MainTabNavigator
+                    {...props}
+                    onLogout={() => setIsLoggedIn(false)}
+                  />
+                )}
+              </Stack.Screen>
+            </Stack.Navigator>
+          </NavigationContainer>
+        )}
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
