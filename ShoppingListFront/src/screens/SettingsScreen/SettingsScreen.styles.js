@@ -8,8 +8,9 @@ export const makeStyles = colors => StyleSheet.create({
   },
   // אותה כותרת מעוגלת כמו במסכי הרשימות (פורשת על כל רוחב המסך). הרקע הוא מעבר
   // הצבעים (LinearGradient) - colors.headerGradient
+  // הכותרת בצד ימין (row-reverse)
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     marginHorizontal: -20,
     marginTop: -20,
@@ -24,6 +25,7 @@ export const makeStyles = colors => StyleSheet.create({
     fontSize: 28,
     fontWeight: 'bold',
     color: colors.text.inverse,
+    textAlign: 'right',
   },
   // כרטיס כמו כרטיסי הרשימה: משטח הערכה, צל רך, בלי מסגרת
   userSection: {
@@ -42,6 +44,7 @@ export const makeStyles = colors => StyleSheet.create({
     fontWeight: '700',
     color: colors.text.primary,
     marginBottom: 16,
+    textAlign: 'right',
   },
   // מתג גלולה (כמו מתג המיון): מיכל מעוגל עם ריווח, בלי overflow שחותך את המסגרת
   themeSegments: {
@@ -76,8 +79,9 @@ export const makeStyles = colors => StyleSheet.create({
     color: colors.text.inverse,
     fontWeight: '700',
   },
+  // מימין לשמאל: התווית מימין, הערך אחריה ו"ערוך" בצד שמאל
   userInfo: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     marginBottom: 12,
   },
@@ -162,6 +166,7 @@ export const makeStyles = colors => StyleSheet.create({
     color: colors.text.primary,
     textAlign: 'right',
   },
+  // נשאר row: השמירה (הראשונה בקוד) משמאל והביטול מימין, כמו בגיליונות
   formButtonsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

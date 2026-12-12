@@ -43,6 +43,7 @@ import {
 } from './departmentsModel';
 import { makeStyles } from './EditDepartmentsScreen.styles';
 import { useStyles, useTheme } from '../../theme/ThemeContext';
+import useBottomInset from '../../hooks/useBottomInset';
 
 const OFFLINE_HINT = 'לא זמין ללא חיבור לאינטרנט';
 const BUSY_HINT = 'ממתין לסיום הפעולה';
@@ -64,6 +65,8 @@ const EditDepartmentsScreen = ({ route, navigation }) => {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  // התחתית של הרשימה (כפתור ההוספה) נגללת מעל פס הניווט של המערכת
+  const bottomInset = useBottomInset();
   const { listId, listName } = route?.params || {};
 
   const [loading, setLoading] = useState(true);
@@ -840,7 +843,10 @@ const EditDepartmentsScreen = ({ route, navigation }) => {
         }
         ListFooterComponent={footer}
         containerStyle={styles.listContainer}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingBottom: styles.listContent.paddingBottom + bottomInset },
+        ]}
         keyboardShouldPersistTaps="handled"
       />
 

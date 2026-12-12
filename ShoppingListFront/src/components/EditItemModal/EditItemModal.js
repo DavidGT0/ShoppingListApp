@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { makeStyles } from './EditItemModal.styles';
 import { useStyles, useTheme } from '../../theme/ThemeContext';
+import useSheetInsetStyle from '../../hooks/useSheetInsetStyle';
 import {
   BUILTIN_CATEGORIES,
   customKey,
@@ -43,6 +44,7 @@ const EditItemModal = ({
   onDeleteCategory,
 }) => {
   const styles = useStyles(makeStyles);
+  const sheetInset = useSheetInsetStyle();
   const { colors } = useTheme();
   const [editName, setEditName] = useState('');
   // null = אוטומטי; אחרת מפתח מובנה או custom:<id>
@@ -168,6 +170,9 @@ const EditItemModal = ({
     <Modal
       visible={visible}
       transparent
+      // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="slide"
       onRequestClose={onClose}
     >
@@ -180,7 +185,7 @@ const EditItemModal = ({
           contentContainerStyle={styles.outerScrollContent}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.modalContent}>
+          <View style={[styles.modalContent, sheetInset]}>
             <View style={styles.sheetHandle} testID="sheet_handle" />
             <Text style={styles.modalTitle}>ערוך מוצר</Text>
             <TextInput
