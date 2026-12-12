@@ -18,6 +18,7 @@ import {
 } from '../../services/api';
 import { makeStyles } from './MembersModal.styles';
 import { useStyles, useTheme } from '../../theme/ThemeContext';
+import useSheetInsetStyle from '../../hooks/useSheetInsetStyle';
 
 const MembersModal = ({
   visible,
@@ -28,6 +29,7 @@ const MembersModal = ({
   onLeft,
 }) => {
   const styles = useStyles(makeStyles);
+  const sheetInset = useSheetInsetStyle();
   const { colors } = useTheme();
   const [members, setMembers] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -156,11 +158,14 @@ const MembersModal = ({
     <Modal
       visible={visible}
       transparent
+      // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="slide"
       onRequestClose={onClose}
     >
       <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
+        <View style={[styles.modalContent, sheetInset]}>
           <View style={styles.sheetHandle} testID="sheet_handle" />
           <Text style={styles.modalTitle}>משתתפים ברשימה</Text>
           <ScrollView>

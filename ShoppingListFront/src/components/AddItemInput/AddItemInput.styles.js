@@ -17,6 +17,7 @@ export const makeStyles = colors => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     color: colors.text.primary,
+    textAlign: 'right',
   },
   addButton: {
     backgroundColor: colors.primary,

@@ -26,7 +26,8 @@ export const makeStyles = colors => StyleSheet.create({
     marginHorizontal: -20,
     marginTop: -20,
     marginBottom: 28,
-    paddingTop: 56,
+    // מעליו מוסיפים את גובה שורת המצב (insets.top) במסך עצמו
+    paddingTop: 32,
     paddingBottom: 36,
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
@@ -75,6 +76,7 @@ export const makeStyles = colors => StyleSheet.create({
     fontWeight: '600',
     color: colors.text.secondary,
     marginBottom: 8,
+    textAlign: 'right',
   },
   input: {
     backgroundColor: colors.background,
@@ -86,6 +88,7 @@ export const makeStyles = colors => StyleSheet.create({
     borderColor: colors.border,
     color: colors.text.primary,
     fontWeight: '500',
+    textAlign: 'right',
   },
   submitButton: {
     backgroundColor: colors.primary,
