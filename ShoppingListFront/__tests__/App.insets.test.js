@@ -70,3 +70,29 @@ test.each(['light', 'dark'])(
     await ReactTestRenderer.act(async () => tree.unmount());
   },
 );
+
+// מסך הטעינה של האפליקציה (לפני שבדיקת ההתחברות חוזרת): אייקונים בהירים על רקע כהה
+test('the loading screen already has light icons over a dark status bar backdrop', async () => {
+  const { isAuthenticated } = require('../src/services/auth');
+  const { light } = require('../src/theme/palettes');
+  isAuthenticated.mockImplementationOnce(() => new Promise(() => {}));
+  await AsyncStorage.setItem('@theme_mode', 'light');
+  let tree;
+  await ReactTestRenderer.act(async () => {
+    tree = ReactTestRenderer.create(<App />);
+  });
+  await ReactTestRenderer.act(async () => {});
+  // עדיין בטעינה: אין ניווט
+  expect(tree.root.findAll(n => n.props?.accessibilityLabel === 'הדף הראשי')).toHaveLength(0);
+  const bars = tree.root.findAllByType(StatusBar);
+  expect(bars.length).toBeGreaterThan(0);
+  bars.forEach(bar => expect(bar.props.barStyle).toBe('light-content'));
+  const backdrop = tree.root.findAll(
+    n => n.props?.testID === 'status_bar_backdrop' && typeof n.type === 'string',
+  )[0];
+  expect(backdrop).toBeTruthy();
+  const style = StyleSheet.flatten(backdrop.props.style);
+  expect(style.height).toBe(INSETS.top);
+  expect(style.backgroundColor).toBe(light.headerGradient[0]);
+  await ReactTestRenderer.act(async () => tree.unmount());
+});
