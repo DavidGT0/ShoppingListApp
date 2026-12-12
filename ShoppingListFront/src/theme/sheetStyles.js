@@ -2,6 +2,8 @@
 // ידית אחיזה, צ'יפים בצורת גלולה וכפתורים ראשי/משני כמו במסך ההגדרות
 export const SHEET_RADIUS = 28;
 export const CHIP_RADIUS = 20;
+// הריווח התחתון של גיליון. מעליו מוסיפים את פס הניווט של המערכת (useSheetInsetStyle)
+export const SHEET_PADDING_BOTTOM = 24;
 
 // גיליון תחתון: ממלא את הרוחב, מעוגל למעלה בלבד, בלי מסגרת
 export const sheetContainer = colors => ({
@@ -11,7 +13,7 @@ export const sheetContainer = colors => ({
   borderTopRightRadius: SHEET_RADIUS,
   paddingHorizontal: 20,
   paddingTop: 10,
-  paddingBottom: 24,
+  paddingBottom: SHEET_PADDING_BOTTOM,
   shadowColor: colors.shadowBase,
   shadowOffset: { width: 0, height: -4 },
   shadowOpacity: 0.15,

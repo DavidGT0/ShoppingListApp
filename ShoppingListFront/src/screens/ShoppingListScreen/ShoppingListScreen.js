@@ -60,6 +60,7 @@ import {
 import useLiveRefresh from '../../hooks/useLiveRefresh';
 import useGatedRefresh from '../../hooks/useGatedRefresh';
 import NestableOffsetObserver from '../../hooks/NestableOffsetObserver';
+import useBottomInset from '../../hooks/useBottomInset';
 import { withMinDuration } from '../../services/minDuration';
 import { makeStyles } from './ShoppingListScreen.styles';
 import { useStyles, useTheme } from '../../theme/ThemeContext';
@@ -84,6 +85,12 @@ const ShoppingListScreen = ({ route, navigation }) => {
   const styles = useStyles(makeStyles);
   const { colors, isDark, setMode } = useTheme();
   const insets = useSafeAreaInsets();
+  // סוף הרשימה נגלל מעל פס הניווט של המערכת (0 כשפס הלשוניות כבר מתחת למסך)
+  const bottomInset = useBottomInset();
+  const listBottom = useMemo(
+    () => ({ paddingBottom: styles.listContent.paddingBottom + bottomInset }),
+    [styles, bottomInset],
+  );
   const { listId, listName, isOwner = true } = route.params || {};
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1050,7 +1057,11 @@ const ShoppingListScreen = ({ route, navigation }) => {
         // במצב מחלקות אין גרירה: מסלול של מחלקות עם כרטיס "עכשיו במחלקה"
         <ScrollView
           testID="category_list"
-          contentContainerStyle={[styles.listContent, styles.routeContent]}
+          contentContainerStyle={[
+            styles.listContent,
+            styles.routeContent,
+            listBottom,
+          ]}
           {...refreshScrollHandlers}
           {...refreshScrollTracking}
           nestedScrollEnabled={refreshEnabled}
@@ -1082,7 +1093,7 @@ const ShoppingListScreen = ({ route, navigation }) => {
         >
           <NestableScrollContainer
             testID="manual_list"
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={[styles.listContent, listBottom]}
             {...refreshScrollHandlers}
             nestedScrollEnabled={refreshEnabled}
             refreshControl={

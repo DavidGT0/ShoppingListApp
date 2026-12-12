@@ -54,9 +54,9 @@ export const makeStyles = colors => StyleSheet.create({
     fontWeight: '500',
   },
 
-  /* כרטיס יצירת רשימה - מרחף מעל הכותרת */
+  /* כרטיס יצירת רשימה - מרחף מעל הכותרת. השדה מימין והכפתור + משמאלו */
   createCard: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.surface,
@@ -128,8 +128,9 @@ export const makeStyles = colors => StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 100,
   },
+  // מימין לשמאל: השם והעגלה (הראשונים בקוד) בצד ימין, התג אחריהם ו-⋮ בצד שמאל
   listItemCard: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: colors.surface,
@@ -144,9 +145,10 @@ export const makeStyles = colors => StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
+  // העגלה בקצה הימני והשם משמאלה
   listCardContent: {
     flex: 1,
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 10,
   },
@@ -158,6 +160,7 @@ export const makeStyles = colors => StyleSheet.create({
     fontWeight: '700',
     color: colors.text.primary,
     flexShrink: 1,
+    textAlign: 'right',
   },
   sharedBadge: {
     backgroundColor: colors.primary,
@@ -199,8 +202,9 @@ export const makeStyles = colors => StyleSheet.create({
   modalInput: {
     ...sheetInput(colors),
   },
+  // ביטול מימין והשמירה משמאל (row-reverse: הראשון בקוד בצד ימין)
   modalButtons: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     gap: 12,
   },

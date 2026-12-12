@@ -6,7 +6,10 @@ import {
   Alert,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import {
   NavigationContainer,
   DefaultTheme,
@@ -52,6 +55,9 @@ function ListsStackNavigator() {
 // הטאבים הראשיים בתחתית המסך
 function MainTabNavigator({ onLogout }) {
   const { colors } = useTheme();
+  // מקצה לקצה: הפס נמשך מתחת לפס הניווט של המערכת והכפתורים נשארים מעליו.
+  // גובה קבוע דורס את הריווח של React Navigation, ולכן מוסיפים את האינסט בעצמנו
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -61,8 +67,8 @@ function MainTabNavigator({ onLogout }) {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 60,
-          paddingBottom: 8,
+          height: 60 + insets.bottom,
+          paddingBottom: 8 + insets.bottom,
           paddingTop: 8,
         },
         tabBarLabelStyle: {
@@ -153,10 +159,9 @@ function AppContent() {
         </View>
       ) : (
         <SafeAreaProvider>
-          <StatusBar
-            barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-            backgroundColor={colors.background}
-          />
+          {/* מקצה לקצה: שורת המצב שקופה מעל הכותרות (בלי backgroundColor, שממופה
+              ל-setStatusBarColor שהוצא משימוש באנדרואיד 15). רק צבע האייקונים לפי הערכה */}
+          <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
           {!isLoggedIn ? (
             <LoginScreen onLoginSuccess={() => setIsLoggedIn(true)} />
           ) : (

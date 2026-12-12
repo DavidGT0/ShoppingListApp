@@ -1,12 +1,15 @@
 import { StyleSheet } from 'react-native';
 
+// המרחק מתחתית המסך (מעליו מוסיפים את פס הניווט של המערכת, אם צריך)
+export const UNDO_BAR_BOTTOM = 16;
+
 export const makeStyles = colors => StyleSheet.create({
   // פס צף מעוגל כמו שורת ההוספה של הרשימה
   bar: {
     position: 'absolute',
     left: 16,
     right: 16,
-    bottom: 16,
+    bottom: UNDO_BAR_BOTTOM,
     flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',

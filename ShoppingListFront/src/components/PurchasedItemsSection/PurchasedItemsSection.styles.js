@@ -13,8 +13,9 @@ export const makeStyles = colors => StyleSheet.create({
     marginBottom: 15,
     textAlign: 'center',
   },
+  // "החזר הכל" (הראשון בקוד) מימין
   actionsRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'center',
     gap: 12,
     marginBottom: 15,
