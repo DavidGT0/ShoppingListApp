@@ -7,6 +7,8 @@ import {
   ScrollView,
   TextInput,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
@@ -21,11 +23,13 @@ import {
 } from '../../services/auth';
 import { MIN_PASSWORD_LENGTH } from '../../services/validation';
 import StatusBarBackdrop from '../../components/StatusBarBackdrop/StatusBarBackdrop';
+import useStatusBarBand from '../../hooks/useStatusBarBand';
 
 const SettingsScreen = ({ onLogout }) => {
   const styles = useStyles(makeStyles);
   const { colors, mode, setMode } = useTheme();
   const insets = useSafeAreaInsets();
+  const { bandVisible, onScroll, onHeaderLayout } = useStatusBarBand();
   const [user, setUser] = useState(null);
 
   // States עבור שינוי שם משתמש
@@ -171,7 +175,12 @@ const SettingsScreen = ({ onLogout }) => {
   };
 
   const page = (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
+      keyboardShouldPersistTaps="handled"
+    >
       {/* ההגדרות הן לשונית בתפריט התחתון - אין צורך בכפתור "חזור" */}
       {/* כותרת במעבר צבעים, כמו במסכי הרשימות */}
       <LinearGradient
@@ -180,6 +189,7 @@ const SettingsScreen = ({ onLogout }) => {
         angle={135}
         style={[styles.header, { paddingTop: insets.top + 24 }]}
         testID="settings_header"
+        onLayout={onHeaderLayout}
       >
         <Text style={styles.title}>הגדרות</Text>
       </LinearGradient>
@@ -438,11 +448,18 @@ const SettingsScreen = ({ onLogout }) => {
     </ScrollView>
   );
 
-  // המסך כולו נגלל: הפס הקבוע נשאר מאחורי שורת המצב כשהכותרת הכהה זזה ממנה
+  // המסך כולו נגלל: הפס הקבוע נשאר מאחורי שורת המצב כשהכותרת הכהה זזה ממנה.
+  // מקצה לקצה אנדרואיד לא מקטין את החלון בשביל המקלדת: KeyboardAvoidingView מקטין
+  // את הגלילה, כך שהשדה המסומן והכפתורים שלו נשארים מעליה
   return (
     <View style={styles.screen}>
-      {page}
-      <StatusBarBackdrop />
+      <KeyboardAvoidingView
+        style={styles.keyboard}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        {page}
+      </KeyboardAvoidingView>
+      <StatusBarBackdrop visible={bandVisible} />
     </View>
   );
 };

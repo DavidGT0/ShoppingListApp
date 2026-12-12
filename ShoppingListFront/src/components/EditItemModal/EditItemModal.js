@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeStyles } from './EditItemModal.styles';
 import { useStyles, useTheme } from '../../theme/ThemeContext';
 import useSheetInsetStyle from '../../hooks/useSheetInsetStyle';
@@ -45,6 +46,7 @@ const EditItemModal = ({
 }) => {
   const styles = useStyles(makeStyles);
   const sheetInset = useSheetInsetStyle();
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const [editName, setEditName] = useState('');
   // null = אוטומטי; אחרת מפתח מובנה או custom:<id>
@@ -182,7 +184,11 @@ const EditItemModal = ({
       >
         <ScrollView
           style={styles.outerScroll}
-          contentContainerStyle={styles.outerScrollContent}
+          // גיליון גבוה מהמסך נעצר מתחת לשורת המצב (המודאל נפרש מתחתיה)
+          contentContainerStyle={[
+            styles.outerScrollContent,
+            { paddingTop: insets.top },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
           <View style={[styles.modalContent, sheetInset]}>

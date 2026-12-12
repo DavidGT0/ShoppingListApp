@@ -10,6 +10,8 @@ import {
   Modal,
   Share,
   RefreshControl,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
@@ -519,13 +521,17 @@ const MyListsScreen = ({ navigation }) => {
       <Modal
         visible={renameModalVisible}
         transparent
-      // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
-      statusBarTranslucent
-      navigationBarTranslucent
+        // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
+        statusBarTranslucent
+        navigationBarTranslucent
         animationType="slide"
         onRequestClose={() => setRenameModalVisible(false)}
       >
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
+          // מקצה לקצה אנדרואיד לא מקטין את החלון בשביל המקלדת: הגיליון עולה מעליה בעצמו
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
           <View style={[styles.modalContent, sheetInset]}>
             <View style={styles.sheetHandle} testID="sheet_handle" />
             <Text style={styles.modalTitle}>שינוי שם רשימה</Text>
@@ -555,7 +561,7 @@ const MyListsScreen = ({ navigation }) => {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
