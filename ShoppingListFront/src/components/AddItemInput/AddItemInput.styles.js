@@ -3,9 +3,8 @@ import { chip, chipText } from '../../theme/sheetStyles';
 
 export const makeStyles = colors => StyleSheet.create({
   // סרגל קומפקטי: בלי רווח ריק מתחת לשדה (להצעות יש רווח משלהן)
-  // השדה מימין והכפתור + משמאלו (row-reverse: הראשון בקוד בצד ימין)
   addContainer: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     gap: 8,
   },
   input: {

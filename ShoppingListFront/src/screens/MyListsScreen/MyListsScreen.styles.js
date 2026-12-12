@@ -54,9 +54,9 @@ export const makeStyles = colors => StyleSheet.create({
     fontWeight: '500',
   },
 
-  /* כרטיס יצירת רשימה - מרחף מעל הכותרת. השדה מימין והכפתור + משמאלו */
+  /* כרטיס יצירת רשימה - מרחף מעל הכותרת */
   createCard: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.surface,
@@ -202,9 +202,8 @@ export const makeStyles = colors => StyleSheet.create({
   modalInput: {
     ...sheetInput(colors),
   },
-  // ביטול מימין והשמירה משמאל (row-reverse: הראשון בקוד בצד ימין)
   modalButtons: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 12,
   },

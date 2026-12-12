@@ -160,8 +160,9 @@ function AppContent() {
       ) : (
         <SafeAreaProvider>
           {/* מקצה לקצה: שורת המצב שקופה מעל הכותרות (בלי backgroundColor, שממופה
-              ל-setStatusBarColor שהוצא משימוש באנדרואיד 15). רק צבע האייקונים לפי הערכה */}
-          <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+              ל-setStatusBarColor שהוצא משימוש באנדרואיד 15). בראש כל מסך יש כותרת כהה
+              במעבר צבעים, ולכן האייקונים בהירים בשתי הערכות */}
+          <StatusBar barStyle="light-content" />
           {!isLoggedIn ? (
             <LoginScreen onLoginSuccess={() => setIsLoggedIn(true)} />
           ) : (

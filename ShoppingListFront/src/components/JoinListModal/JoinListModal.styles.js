@@ -27,9 +27,8 @@ export const makeStyles = colors => StyleSheet.create({
   modalInput: {
     ...sheetInput(colors),
   },
-  // ביטול מימין והפעולה הראשית משמאל (row-reverse: הראשון בקוד בצד ימין)
   modalButtons: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 12,
   },

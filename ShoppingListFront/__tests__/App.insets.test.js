@@ -3,7 +3,8 @@
 // של סמסונג). הגובה הקבוע 60 חוסם את הריווח של React Navigation, לכן מוסיפים את האינסט
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, StatusBar } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import App from '../App';
 
 jest.mock('../src/services/http', () => ({
@@ -48,3 +49,24 @@ test('the tab bar grows by the bottom inset and pads its buttons above it', asyn
   expect(style.height - style.paddingBottom).toBeGreaterThanOrEqual(44);
   await ReactTestRenderer.act(async () => tree.unmount());
 });
+
+// בראש כל מסך יש כותרת או פס כהה במעבר צבעים, ושורת המצב שקופה מעליהם:
+// אייקונים בהירים בשתי הערכות (אחרת אייקונים כהים על כחול כהה בערכה הבהירה)
+test.each(['light', 'dark'])(
+  'status bar icons are light over the dark headers in the %s theme',
+  async mode => {
+    await AsyncStorage.setItem('@theme_mode', mode);
+    let tree;
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(<App />);
+    });
+    await ReactTestRenderer.act(async () => {});
+    const bars = tree.root.findAllByType(StatusBar);
+    expect(bars.length).toBeGreaterThan(0);
+    bars.forEach(bar => {
+      expect(bar.props.barStyle).toBe('light-content');
+      expect(bar.props.backgroundColor).toBeUndefined();
+    });
+    await ReactTestRenderer.act(async () => tree.unmount());
+  },
+);
