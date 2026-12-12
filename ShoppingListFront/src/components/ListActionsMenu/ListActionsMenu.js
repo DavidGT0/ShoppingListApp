@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import { makeStyles } from './ListActionsMenu.styles';
 import { useStyles } from '../../theme/ThemeContext';
+import useSheetInsetStyle from '../../hooks/useSheetInsetStyle';
 
 // תפריט פעולות לרשימה. הבעלים רואה הכול; חבר רואה רק שכפול ושליחה כטקסט
 const ListActionsMenu = ({
@@ -14,6 +15,7 @@ const ListActionsMenu = ({
   onDelete,
 }) => {
   const styles = useStyles(makeStyles);
+  const sheetInset = useSheetInsetStyle();
   if (!list) return null;
   const isOwner = list.is_owner !== false;
 
@@ -35,6 +37,9 @@ const ListActionsMenu = ({
     <Modal
       visible={!!visible}
       transparent
+      // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="fade"
       onRequestClose={onClose}
     >
@@ -46,7 +51,7 @@ const ListActionsMenu = ({
         accessibilityRole="button"
         accessibilityLabel="סגור תפריט"
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, sheetInset]}>
           <View style={styles.sheetHandle} testID="sheet_handle" />
           <Text style={styles.title} numberOfLines={1}>
             {list.name}

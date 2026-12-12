@@ -1,6 +1,14 @@
 ﻿import { StyleSheet } from 'react-native';
 
 export const makeStyles = colors => StyleSheet.create({
+  // עוטף את הגלילה ואת הפס הקבוע מאחורי שורת המצב
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  keyboard: {
+    flex: 1,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -8,8 +16,9 @@ export const makeStyles = colors => StyleSheet.create({
   },
   // אותה כותרת מעוגלת כמו במסכי הרשימות (פורשת על כל רוחב המסך). הרקע הוא מעבר
   // הצבעים (LinearGradient) - colors.headerGradient
+  // הכותרת בצד ימין (row-reverse)
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     marginHorizontal: -20,
     marginTop: -20,
@@ -24,6 +33,7 @@ export const makeStyles = colors => StyleSheet.create({
     fontSize: 28,
     fontWeight: 'bold',
     color: colors.text.inverse,
+    textAlign: 'right',
   },
   // כרטיס כמו כרטיסי הרשימה: משטח הערכה, צל רך, בלי מסגרת
   userSection: {
@@ -42,6 +52,7 @@ export const makeStyles = colors => StyleSheet.create({
     fontWeight: '700',
     color: colors.text.primary,
     marginBottom: 16,
+    textAlign: 'right',
   },
   // מתג גלולה (כמו מתג המיון): מיכל מעוגל עם ריווח, בלי overflow שחותך את המסגרת
   themeSegments: {
@@ -76,8 +87,10 @@ export const makeStyles = colors => StyleSheet.create({
     color: colors.text.inverse,
     fontWeight: '700',
   },
+  // מימין לשמאל: התווית בקצה הימני, אחריה הערך ו"ערוך" בקצה השמאלי
+  // (row-reverse: הראשון בקוד בצד ימין)
   userInfo: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     marginBottom: 12,
   },

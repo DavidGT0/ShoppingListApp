@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import { makeStyles } from './EmojiPicker.styles';
 import { useStyles } from '../../theme/ThemeContext';
+import useSheetInsetStyle from '../../hooks/useSheetInsetStyle';
 
 // סט קבוע של אייקונים לאוכל ולבית, עם מילה בעברית לקורא המסך.
 // רק אמוג'י מגרסה 5.0 ומטה: אנדרואיד לפני 10 מציג ריבוע ריק במקום גרסה 11 ומעלה
@@ -55,16 +56,20 @@ export const EMOJI_OPTIONS = [
 // selected ריק = ברירת המחדל נבחרה, ואז מסומנת האפשרות הזו ולא אמוג'י
 const EmojiPicker = ({ visible, selected, onSelect, onReset, onClose }) => {
   const styles = useStyles(makeStyles);
+  const sheetInset = useSheetInsetStyle();
   const defaultSelected = !!onReset && !selected;
   return (
     <Modal
       visible={visible}
       transparent
+      // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="slide"
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
-        <View style={styles.sheet} testID="emoji_picker">
+        <View style={[styles.sheet, sheetInset]} testID="emoji_picker">
           <View style={styles.handle} testID="sheet_handle" />
           <Text style={styles.title} accessibilityRole="header">
             בחירת אייקון

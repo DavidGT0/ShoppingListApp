@@ -10,6 +10,8 @@ import {
   Modal,
   Share,
   RefreshControl,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
@@ -36,6 +38,8 @@ import {
 } from '../../services/offlineCache';
 import useLiveRefresh from '../../hooks/useLiveRefresh';
 import useGatedRefresh from '../../hooks/useGatedRefresh';
+import useSheetInsetStyle from '../../hooks/useSheetInsetStyle';
+import useBottomInset from '../../hooks/useBottomInset';
 import { withMinDuration } from '../../services/minDuration';
 import { makeStyles } from './MyListsScreen.styles';
 import { useStyles, useTheme } from '../../theme/ThemeContext';
@@ -45,6 +49,8 @@ const MyListsScreen = ({ navigation }) => {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const sheetInset = useSheetInsetStyle();
+  const bottomInset = useBottomInset();
   const [lists, setLists] = useState([]);
   const [loading, setLoading] = useState(true);
   const [newListName, setNewListName] = useState('');
@@ -423,7 +429,10 @@ const MyListsScreen = ({ navigation }) => {
           />
         }
         keyExtractor={item => item.id.toString()}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingBottom: styles.listContent.paddingBottom + bottomInset },
+        ]}
         ListHeaderComponent={
           lists.length > 0 ? (
             <Text style={styles.sectionLabel}>הרשימות שלך</Text>
@@ -512,11 +521,18 @@ const MyListsScreen = ({ navigation }) => {
       <Modal
         visible={renameModalVisible}
         transparent
+        // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
+        statusBarTranslucent
+        navigationBarTranslucent
         animationType="slide"
         onRequestClose={() => setRenameModalVisible(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
+          // מקצה לקצה אנדרואיד לא מקטין את החלון בשביל המקלדת: הגיליון עולה מעליה בעצמו
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <View style={[styles.modalContent, sheetInset]}>
             <View style={styles.sheetHandle} testID="sheet_handle" />
             <Text style={styles.modalTitle}>שינוי שם רשימה</Text>
             <TextInput
@@ -545,7 +561,7 @@ const MyListsScreen = ({ navigation }) => {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

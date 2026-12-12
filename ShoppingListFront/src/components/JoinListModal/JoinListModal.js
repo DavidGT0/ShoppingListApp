@@ -6,14 +6,18 @@ import {
   TouchableOpacity,
   Modal,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { joinListByCode } from '../../services/api';
 import { extractInviteCode } from '../../services/inviteCode';
 import { makeStyles } from './JoinListModal.styles';
 import { useStyles, useTheme } from '../../theme/ThemeContext';
+import useSheetInsetStyle from '../../hooks/useSheetInsetStyle';
 
 const JoinListModal = ({ visible, onClose, onJoined }) => {
   const styles = useStyles(makeStyles);
+  const sheetInset = useSheetInsetStyle();
   const { colors } = useTheme();
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -49,11 +53,18 @@ const JoinListModal = ({ visible, onClose, onJoined }) => {
     <Modal
       visible={visible}
       transparent
+      // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="slide"
       onRequestClose={onClose}
     >
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
+      <KeyboardAvoidingView
+        style={styles.modalOverlay}
+        // מקצה לקצה אנדרואיד לא מקטין את החלון בשביל המקלדת: הגיליון עולה מעליה בעצמו
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <View style={[styles.modalContent, sheetInset]}>
           <View style={styles.sheetHandle} testID="sheet_handle" />
           <Text style={styles.modalTitle}>הצטרפות לרשימה</Text>
           <TextInput
@@ -88,7 +99,7 @@ const JoinListModal = ({ visible, onClose, onJoined }) => {
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };
