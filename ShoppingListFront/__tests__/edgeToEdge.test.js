@@ -5,7 +5,8 @@ import fs from 'fs';
 import path from 'path';
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
-import { StyleSheet, Modal, Text, TextInput, FlatList } from 'react-native';
+import { StyleSheet, Text, TextInput, FlatList } from 'react-native';
+import AppModal from '../src/components/AppModal/AppModal';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { SHEET_PADDING_BOTTOM } from '../src/theme/sheetStyles';
@@ -272,21 +273,17 @@ describe('bottom sheets clear the navigation bar', () => {
     const sheet = handle.parent;
     expect(flat(sheet).paddingBottom).toBe(SHEET_PADDING_BOTTOM + INSETS.bottom);
   };
-  // המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון עצמו מוסיף את הריווח
-  const expectTranslucentModals = tree => {
-    const modals = tree.root.findAllByType(Modal);
-    expect(modals.length).toBeGreaterThan(0);
-    modals.forEach(m => {
-      expect(m.props.statusBarTranslucent).toBe(true);
-      expect(m.props.navigationBarTranslucent).toBe(true);
-    });
+  // החלון הקופץ (AppModal) נפרש על כל החלון הראשי - מתחת לשורת המצב ולפס הניווט -
+  // והגיליון עצמו מוסיף את הריווח
+  const expectInAppModal = tree => {
+    expect(tree.root.findAllByType(AppModal).length).toBeGreaterThan(0);
   };
 
   Object.entries(sheets).forEach(([name, el]) => {
     test(`${name}: bottom padding includes the navigation bar inset`, async () => {
       const tree = await render(el());
       expectSheetClearsNavBar(tree);
-      expectTranslucentModals(tree);
+      expectInAppModal(tree);
     });
   });
 
@@ -302,18 +299,18 @@ describe('bottom sheets clear the navigation bar', () => {
 
   test('the My Lists rename sheet', async () => {
     const tree = await render(<MyListsScreen navigation={nav()} />);
-    expectTranslucentModals(tree);
+    expectInAppModal(tree);
     await press(tree, 'list_menu_1');
     await press(tree, 'menu_rename');
     expectSheetClearsNavBar(tree);
-    expectTranslucentModals(tree);
+    expectInAppModal(tree);
   });
 
   test('the login password-reset sheet', async () => {
     const tree = await render(<LoginScreen onLoginSuccess={jest.fn()} />);
     await press(tree, 'forgot_password_link');
     expectSheetClearsNavBar(tree);
-    expectTranslucentModals(tree);
+    expectInAppModal(tree);
   });
 });
 
@@ -692,7 +689,7 @@ describe('keyboard avoidance under edge-to-edge', () => {
     let c = node.parent;
     while (c) {
       if (c.type === KeyboardAvoidingView) return true;
-      if (c.type === Modal) return false;
+      if (c.type === AppModal) return false;
       c = c.parent;
     }
     return false;
