@@ -438,6 +438,8 @@ describe('rename and icon', () => {
     const apple = options.find(o => o.props.accessibilityLabel === '🍎 תפוח');
     expect(apple).toBeDefined();
     await act(async () => apple.props.onPress());
+    // אחרי אנימציית הסגירה של החלון
+    await act(async () => new Promise(r => setTimeout(r, 400)));
     expect(has(tree, 'emoji_picker')).toBe(false);
     await press(tree, 'department_name_confirm');
     expect(rowText(tree, 'produce')).toContain('🍎');

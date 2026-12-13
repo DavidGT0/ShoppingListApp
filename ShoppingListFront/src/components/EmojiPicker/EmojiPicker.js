@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import AppModal from '../AppModal/AppModal';
 import { makeStyles } from './EmojiPicker.styles';
 import { useStyles } from '../../theme/ThemeContext';
 import useSheetInsetStyle from '../../hooks/useSheetInsetStyle';
@@ -59,12 +60,8 @@ const EmojiPicker = ({ visible, selected, onSelect, onReset, onClose }) => {
   const sheetInset = useSheetInsetStyle();
   const defaultSelected = !!onReset && !selected;
   return (
-    <Modal
+    <AppModal
       visible={visible}
-      transparent
-      // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
-      statusBarTranslucent
-      navigationBarTranslucent
       animationType="slide"
       onRequestClose={onClose}
     >
@@ -123,7 +120,7 @@ const EmojiPicker = ({ visible, selected, onSelect, onReset, onClose }) => {
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 };
 

@@ -46,7 +46,9 @@ describe('LoginScreen - forgot password', () => {
       expect.any(String),
       'אם כתובת האימייל רשומה...',
     );
-    expect(byTestId('forgot_email_input')).toBeUndefined(); // הטופס נסגר
+    // הטופס נסגר (אחרי אנימציית הסגירה של החלון)
+    await act(async () => new Promise(r => setTimeout(r, 400)));
+    expect(byTestId('forgot_email_input')).toBeUndefined();
   });
 
   test('empty email shows an error and does not call the server', async () => {

@@ -9,9 +9,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Modal,
   Image,
 } from 'react-native';
+import AppModal from '../../components/AppModal/AppModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { makeStyles } from './LoginScreen.styles';
@@ -263,12 +263,8 @@ const LoginScreen = ({ onLoginSuccess }) => {
       <StatusBarBackdrop visible={bandVisible} />
 
       {/* שכחתי סיסמה - שליחת קישור איפוס למייל */}
-      <Modal
+      <AppModal
         visible={showForgot}
-        transparent
-        // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
-        statusBarTranslucent
-        navigationBarTranslucent
         animationType="slide"
         onRequestClose={closeForgot}
       >
@@ -324,7 +320,7 @@ const LoginScreen = ({ onLoginSuccess }) => {
             </View>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
     </KeyboardAvoidingView>
   );
 };
