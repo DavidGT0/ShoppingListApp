@@ -183,12 +183,10 @@ const EditItemModal = ({
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
-          style={styles.outerScroll}
-          // גיליון גבוה מהמסך נעצר מתחת לשורת המצב (המודאל נפרש מתחתיה)
-          contentContainerStyle={[
-            styles.outerScrollContent,
-            { paddingTop: insets.top },
-          ]}
+          // גיליון גבוה מהמסך (או מקלדת פתוחה) נעצר מתחת לשורת המצב: אזור הגלילה
+          // עצמו מתחיל מתחתיה. ריווח בתוך התוכן היה נגלל יחד איתו אל מתחת לשעון
+          style={[styles.outerScroll, { marginTop: insets.top }]}
+          contentContainerStyle={styles.outerScrollContent}
           keyboardShouldPersistTaps="handled"
         >
           <View style={[styles.modalContent, sheetInset]}>
