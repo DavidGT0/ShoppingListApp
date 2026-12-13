@@ -9,6 +9,7 @@ import React, {
 import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { light, dark } from './palettes';
+import { setNavigationBarLight } from '../services/navigationBar';
 
 export const THEME_MODE_KEY = '@theme_mode';
 const MODES = ['light', 'dark', 'system'];
@@ -50,10 +51,18 @@ export const ThemeProvider = ({ children }) => {
     AsyncStorage.setItem(THEME_MODE_KEY, next).catch(() => {});
   }, []);
 
-  const value = useMemo(() => {
-    const isDark = mode === 'dark' || (mode === 'system' && scheme === 'dark');
-    return { mode, colors: isDark ? dark : light, isDark, setMode, ready };
-  }, [mode, scheme, setMode, ready]);
+  const isDark = mode === 'dark' || (mode === 'system' && scheme === 'dark');
+
+  // כפתורי הניווט של המערכת עוקבים אחרי הערכה של האפליקציה (לא של הטלפון):
+  // כהים בבהירה, בהירים בכהה. רק אחרי טעינת הערכה השמורה, כדי לא להבהב
+  useEffect(() => {
+    if (ready) setNavigationBarLight(!isDark);
+  }, [ready, isDark]);
+
+  const value = useMemo(
+    () => ({ mode, colors: isDark ? dark : light, isDark, setMode, ready }),
+    [mode, isDark, setMode, ready],
+  );
 
   return (
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
