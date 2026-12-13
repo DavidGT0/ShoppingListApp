@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { makeStyles } from './SettingsScreen.styles';
 import { useStyles, useTheme } from '../../theme/ThemeContext';
 import {
@@ -249,6 +250,7 @@ const SettingsScreen = ({ onLogout }) => {
                 accessibilityRole="button"
                 accessibilityLabel="עריכת שם המשתמש"
               >
+                <Icon name="pencil-outline" size={14} color={colors.primaryText} />
                 <Text style={styles.editButtonText}>ערוך</Text>
               </TouchableOpacity>
             )}

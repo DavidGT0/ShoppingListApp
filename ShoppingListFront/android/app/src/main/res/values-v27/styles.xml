@@ -1,0 +1,8 @@
+<resources>
+
+    <!-- First frame, day: dark navigation bar buttons. The app then sets it from the chosen theme (NavigationBarModule). -->
+    <style name="AppTheme" parent="BaseAppTheme">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+</resources>

@@ -424,6 +424,62 @@ describe('settings screen', () => {
     },
   );
 
+  // "ערוך" ליד שם המשתמש: כפתור גלולה קטן (מסגרת וגוון כחול, עיפרון), לא טקסט כחול בלבד
+  test.each(['light', 'dark'])(
+    '%s: the username Edit control is a small tinted pill button with a pencil',
+    async mode => {
+      const palette = mode === 'dark' ? dark : light;
+      const tree = await renderSettings(mode);
+      try {
+        const button = host(tree, 'edit_username_button');
+        expect(button).toBeDefined();
+        expect(button.props.accessibilityRole).toBe('button');
+        expect(button.props.accessibilityLabel).toBe('עריכת שם המשתמש');
+        const s = flat(button);
+        // גלולה: מסגרת בצבע הראשי ורקע בגוון שלו מעל הכרטיס
+        expect(s.borderWidth).toBeGreaterThanOrEqual(1);
+        expect(s.borderColor).toBe(palette.primary);
+        expect(s.backgroundColor).toBe(mixOver(palette.primary, 0.12, palette.surface));
+        expect(s.borderRadius).toBeGreaterThanOrEqual(14);
+        expect(s.flexDirection).toBe('row-reverse');
+        expect(s.alignItems).toBe('center');
+        // קומפקטי: השורה נשארת בשורה אחת
+        expect(s.paddingVertical).toBeLessThanOrEqual(6);
+        expect(s.paddingHorizontal).toBeLessThanOrEqual(12);
+
+        // אייקון העיפרון ראשון (בצד ימין), ואחריו הטקסט
+        const kids = button.children.filter(c => typeof c !== 'string');
+        expect(kids[0].type).toBe('Icon');
+        expect(kids[0].props.name).toBe('pencil-outline');
+        expect(kids[0].props.color).toBe(palette.primaryText);
+        expect(kids[0].props.size).toBeLessThanOrEqual(16);
+        const label = byText(tree, 'ערוך');
+        expect(buttonOf(tree, 'ערוך')).toBe(button);
+        const textColor = flat(label).color;
+        expect(textColor).toBe(palette.primaryText);
+        expect(flat(label).fontSize).toBeLessThanOrEqual(14);
+        expect(ratio(textColor, s.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+      } finally {
+        await unmount(tree);
+      }
+    },
+  );
+
+  test('the username row centres its label, value and Edit pill on one line', async () => {
+    const tree = await renderSettings('light');
+    try {
+      let userRow = host(tree, 'edit_username_button').parent;
+      while (userRow && !(typeof userRow.type === 'string' && flat(userRow).flexDirection)) {
+        userRow = userRow.parent;
+      }
+      expect(flat(userRow).flexDirection).toBe('row-reverse');
+      expect(flat(userRow).alignItems).toBe('center');
+      expect(flat(userRow).flexWrap).not.toBe('wrap');
+    } finally {
+      await unmount(tree);
+    }
+  });
+
   test.each(['light', 'dark'])(
     '%s: section cards are borderless surface cards with a soft shadow',
     async mode => {

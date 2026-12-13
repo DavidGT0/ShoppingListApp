@@ -764,15 +764,43 @@ describe('keyboard avoidance under edge-to-edge', () => {
   });
 });
 
-// גיליון עריכה גבוה (טלפון קטן, הרבה מחלקות) לא נגלל אל מתחת לשורת המצב
-test('EditItemModal: a tall sheet stops below the status bar', async () => {
-  const { ScrollView } = require('react-native');
-  const tree = await render(
-    <EditItemModal visible item={{ id: 1, name: 'חלב' }} onSave={jest.fn()} onClose={jest.fn()} />,
-  );
-  const outer = tree.root
-    .findAllByType(ScrollView)
-    .find(s => StyleSheet.flatten(s.props.contentContainerStyle)?.justifyContent === 'flex-end');
-  expect(outer).toBeTruthy();
-  expect(StyleSheet.flatten(outer.props.contentContainerStyle).paddingTop).toBe(INSETS.top);
+// גיליון עריכה גבוה (טלפון קטן, הרבה מחלקות, מקלדת פתוחה) לא נגלל אל מתחת לשורת
+// המצב. ריווח בתוך התוכן נגלל יחד איתו, ולכן אזור הגלילה עצמו מתחיל מתחת לשורת המצב
+describe('EditItemModal: a tall sheet never scrolls under the status bar', () => {
+  const { ScrollView, KeyboardAvoidingView } = require('react-native');
+  const outerOf = tree =>
+    tree.root
+      .findAllByType(ScrollView)
+      .find(s => StyleSheet.flatten(s.props.contentContainerStyle)?.justifyContent === 'flex-end');
+  const renderSheet = () =>
+    render(
+      <EditItemModal visible item={{ id: 1, name: 'חלב' }} onSave={jest.fn()} onClose={jest.fn()} />,
+    );
+
+  test('the scroll area itself starts below the status bar', async () => {
+    const outer = outerOf(await renderSheet());
+    expect(outer).toBeTruthy();
+    expect(StyleSheet.flatten(outer.props.style).marginTop).toBe(INSETS.top);
+  });
+
+  test('the inset is not inside the scrolled content (it would scroll away)', async () => {
+    const outer = outerOf(await renderSheet());
+    expect(StyleSheet.flatten(outer.props.contentContainerStyle).paddingTop ?? 0).toBe(0);
+  });
+
+  test('the inset stays on the scroll area while the keyboard shrinks the sheet', async () => {
+    const tree = await renderSheet();
+    const outer = outerOf(tree);
+    // הגלילה יושבת בתוך ה-KAV של החלון, שמתכווץ כשהמקלדת פתוחה
+    let n = outer.parent;
+    while (n && n.type !== KeyboardAvoidingView) n = n.parent;
+    expect(n).toBeTruthy();
+    expect(StyleSheet.flatten(outer.props.style).marginTop).toBe(INSETS.top);
+  });
+
+  test('no status bar: no gap above the sheet', async () => {
+    currentInsets = NO_INSETS;
+    const outer = outerOf(await renderSheet());
+    expect(StyleSheet.flatten(outer.props.style).marginTop ?? 0).toBe(0);
+  });
 });

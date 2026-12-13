@@ -1,4 +1,5 @@
 ﻿import { StyleSheet } from 'react-native';
+import { mixOver } from '../../theme/tint';
 
 export const makeStyles = colors => StyleSheet.create({
   // עוטף את הגלילה ואת הפס הקבוע מאחורי שורת המצב
@@ -92,6 +93,7 @@ export const makeStyles = colors => StyleSheet.create({
   userInfo: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 12,
   },
   label: {
@@ -104,9 +106,19 @@ export const makeStyles = colors => StyleSheet.create({
     color: colors.text.primary,
     fontWeight: '600',
   },
+  // "ערוך": כפתור גלולה קטן - מסגרת כחולה, רקע בגוון כחול על הכרטיס ועיפרון מימין
+  // לטקסט. הגוון אטום, כדי שהניגודיות של הטקסט תיבדק מולו (4.5:1 בשתי הערכות)
   editButton: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 10,
-    paddingVertical: 2,
+    paddingVertical: 4,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    backgroundColor:
+      mixOver(colors.primary, 0.12, colors.surface) || colors.surfaceHighlight,
   },
   editButtonText: {
     fontSize: 14,
