@@ -1,0 +1,206 @@
+/* global jest, describe, beforeEach, afterEach, test, expect */
+// גרסה 1.2.1: כפתורי הניווט של המערכת (◁ ○ □) עוקבים אחרי ערכת הצבעים שנבחרה
+// באפליקציה: כהים בערכה הבהירה, בהירים בכהה. המודול הנייטיבי מוחלף במוק דרך NativeModules
+import fs from 'fs';
+import path from 'path';
+import React from 'react';
+import ReactTestRenderer from 'react-test-renderer';
+import { NativeModules, Platform, Text, useColorScheme } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ThemeProvider, useTheme } from '../src/theme/ThemeContext';
+import {
+  NAVIGATION_BAR_MODULE,
+  setNavigationBarLight,
+} from '../src/services/navigationBar';
+
+jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
+  __esModule: true,
+  default: jest.fn(() => 'light'),
+}));
+
+const { act } = ReactTestRenderer;
+
+// ה-preset של Jest רץ כ-iOS; המודול קיים רק באנדרואיד
+const originalOS = Platform.OS;
+let native;
+beforeEach(async () => {
+  await AsyncStorage.clear();
+  useColorScheme.mockReturnValue('light');
+  Platform.OS = 'android';
+  native = { setNavigationBarLight: jest.fn() };
+  NativeModules[NAVIGATION_BAR_MODULE] = native;
+});
+afterEach(() => {
+  delete NativeModules[NAVIGATION_BAR_MODULE];
+  Platform.OS = originalOS;
+});
+
+let captured;
+const Probe = () => {
+  captured = useTheme();
+  return <Text>x</Text>;
+};
+const mount = async () => {
+  let tree;
+  await act(async () => {
+    tree = ReactTestRenderer.create(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    );
+  });
+  return tree;
+};
+const calls = () => native.setNavigationBarLight.mock.calls.map(c => c[0]);
+const last = () => calls()[calls().length - 1];
+
+describe('setNavigationBarLight (JS wrapper)', () => {
+  test('passes a boolean to the native module', () => {
+    setNavigationBarLight(true);
+    setNavigationBarLight(0);
+    expect(calls()).toEqual([true, false]);
+  });
+
+  test('does nothing (and does not throw) when the native module is missing', () => {
+    delete NativeModules[NAVIGATION_BAR_MODULE];
+    expect(() => setNavigationBarLight(true)).not.toThrow();
+  });
+
+  test('swallows a native error', () => {
+    native.setNavigationBarLight.mockImplementation(() => {
+      throw new Error('no activity');
+    });
+    expect(() => setNavigationBarLight(false)).not.toThrow();
+  });
+
+  test('is Android only', () => {
+    Platform.OS = 'ios';
+    setNavigationBarLight(true);
+    expect(native.setNavigationBarLight).not.toHaveBeenCalled();
+  });
+});
+
+describe('ThemeProvider drives the navigation bar buttons', () => {
+  test('light theme (system light): dark buttons', async () => {
+    await mount();
+    expect(captured.isDark).toBe(false);
+    expect(calls()).toEqual([true]);
+  });
+
+  test('system dark: light buttons', async () => {
+    useColorScheme.mockReturnValue('dark');
+    await mount();
+    expect(calls()).toEqual([false]);
+  });
+
+  test('switching the app theme updates the buttons each time', async () => {
+    await mount();
+    await act(async () => captured.setMode('dark'));
+    expect(last()).toBe(false);
+    await act(async () => captured.setMode('light'));
+    expect(last()).toBe(true);
+    expect(calls()).toEqual([true, false, true]);
+  });
+
+  test('the app theme wins over the phone: forced light on a dark phone', async () => {
+    useColorScheme.mockReturnValue('dark');
+    await AsyncStorage.setItem('@theme_mode', 'light');
+    await mount();
+    // לא נשלח ערך לפי הטלפון לפני שהערכה השמורה נטענה
+    expect(calls()).toEqual([true]);
+  });
+
+  test('a stored dark theme on a light phone sends only light buttons', async () => {
+    await AsyncStorage.setItem('@theme_mode', 'dark');
+    await mount();
+    expect(calls()).toEqual([false]);
+  });
+
+  test('in system mode the buttons follow a phone theme change', async () => {
+    const tree = await mount();
+    useColorScheme.mockReturnValue('dark');
+    await act(async () => {
+      tree.update(
+        <ThemeProvider>
+          <Probe />
+        </ThemeProvider>,
+      );
+    });
+    expect(captured.isDark).toBe(true);
+    expect(calls()).toEqual([true, false]);
+  });
+
+  test('a re-render with the same theme does not call native again', async () => {
+    const tree = await mount();
+    await act(async () => {
+      tree.update(
+        <ThemeProvider>
+          <Probe />
+        </ThemeProvider>,
+      );
+    });
+    expect(calls()).toEqual([true]);
+  });
+});
+
+describe('the native module (source)', () => {
+  const root = path.join(__dirname, '..');
+  const javaDir = 'android/app/src/main/java/com/shop/li/app';
+  const read = p => fs.readFileSync(path.join(root, p), 'utf8');
+  const exists = p => fs.existsSync(path.join(root, p));
+
+  test('sets the navigation bar appearance through WindowInsetsControllerCompat on the UI thread', () => {
+    const kt = read(`${javaDir}/NavigationBarModule.kt`);
+    expect(kt).toMatch(/class NavigationBarModule\b[\s\S]*ReactContextBaseJavaModule/);
+    expect(kt).toMatch(new RegExp(`NAME = "${NAVIGATION_BAR_MODULE}"`));
+    expect(kt).toMatch(/@ReactMethod\s+fun setNavigationBarLight\(isLight: Boolean\)/);
+    expect(kt).toMatch(
+      /WindowCompat\.getInsetsController\(window, window\.decorView\)\s*\.isAppearanceLightNavigationBars = /,
+    );
+    expect(kt).toMatch(/runOnUiThread/);
+    // בלי Activity (האפליקציה ברקע / בטעינה) - שומרים את הערך ולא קורסים
+    expect(kt).toMatch(/currentActivity \?: return/);
+    expect(kt).toMatch(/override fun onHostResume\(\)/);
+  });
+
+  test('is registered in MainApplication through its package', () => {
+    expect(exists(`${javaDir}/NavigationBarPackage.kt`)).toBe(true);
+    const pkg = read(`${javaDir}/NavigationBarPackage.kt`);
+    expect(pkg).toMatch(/NavigationBarModule\.NAME -> NavigationBarModule\(reactContext\)/);
+    expect(read(`${javaDir}/MainApplication.kt`)).toMatch(/^\s*add\(NavigationBarPackage\(\)\)/m);
+  });
+
+  test('no Kotlin source calls a deprecated bar colour setter', () => {
+    fs.readdirSync(path.join(root, javaDir))
+      .filter(f => f.endsWith('.kt'))
+      .forEach(f => {
+        expect(read(`${javaDir}/${f}`)).not.toMatch(
+          /statusBarColor|navigationBarColor|setStatusBarColor|setNavigationBarColor/,
+        );
+      });
+  });
+});
+
+describe('static default for the first frame (API 27+)', () => {
+  const res = p =>
+    path.join(__dirname, '..', 'android/app/src/main/res', p, 'styles.xml');
+  const read = p => fs.readFileSync(res(p), 'utf8');
+  const lightNav = /<item name="android:windowLightNavigationBar">(true|false)<\/item>/;
+
+  test('the base (API 24) styles do not use the API 27 attribute', () => {
+    expect(read('values')).not.toMatch(/windowLightNavigationBar/);
+  });
+
+  test('day: dark buttons; night: light buttons', () => {
+    expect(read('values-v27').match(lightNav)[1]).toBe('true');
+    expect(read('values-night-v27').match(lightNav)[1]).toBe('false');
+  });
+
+  test('the v27 themes extend the shared base theme (no copied items)', () => {
+    expect(read('values')).toMatch(/<style name="AppTheme" parent="BaseAppTheme"/);
+    ['values-v27', 'values-night-v27'].forEach(dir => {
+      expect(read(dir)).toMatch(/<style name="AppTheme" parent="BaseAppTheme">/);
+      expect(read(dir)).not.toMatch(/windowBackground/);
+    });
+  });
+});
