@@ -555,10 +555,11 @@ describe('no deprecated window colour APIs, R8 on, version 1.2', () => {
     expect(read('android/gradle.properties')).toMatch(/^edgeToEdgeEnabled=true$/m);
   });
 
-  test('build.gradle: R8 on, versionCode 4, versionName 1.2', () => {
+  test('build.gradle: R8 on, versionCode at least 4, versionName 1.2', () => {
     const gradle = read('android/app/build.gradle');
     expect(gradle).toMatch(/def enableProguardInReleaseBuilds = true/);
-    expect(gradle).toMatch(/versionCode 4\r?\n/);
+    // מספר הבנייה עולה בכל העלאה ל-Play, לכן בודקים רק שהוא לפחות 4
+    expect(Number(gradle.match(/versionCode (\d+)\r?\n/)[1])).toBeGreaterThanOrEqual(4);
     expect(gradle).toMatch(/versionName "1\.2"/);
   });
 
