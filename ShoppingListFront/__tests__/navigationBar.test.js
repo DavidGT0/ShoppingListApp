@@ -163,9 +163,8 @@ describe('the native module (source)', () => {
     expect(kt).toMatch(
       /@ReactMethod\s+fun setNavigationBarTheme\(isLight: Boolean, barColor: String, sheetColor: String\)/,
     );
-    expect(kt).toMatch(
-      /WindowCompat\.getInsetsController\(window, window\.decorView\)\s*\.isAppearanceLightNavigationBars = /,
-    );
+    expect(kt).toMatch(/WindowCompat\.getInsetsController\(window, window\.decorView\)/);
+    expect(kt).toMatch(/\.isAppearanceLightNavigationBars = isLight/);
     // MIUI מתעלם מבקשת הכפתורים הכהים על פס שקוף: צבע אטום (אלפא מלא)
     expect(kt).toMatch(/window\.navigationBarColor = /);
     expect(kt).toMatch(/0xFF000000/);
@@ -182,6 +181,19 @@ describe('the native module (source)', () => {
     expect(kt).toMatch(/removeExtraWindowEventListener\(this\)/);
     expect(kt).toMatch(/override fun onExtraWindowCreate\(window: Window\)/);
     expect(kt).toMatch(/override fun onExtraWindowDestroy\(window: Window\)/);
+  });
+
+  test('re-applies to a Modal window that React Native reset (prop update / resume)', () => {
+    const kt = read(`${javaDir}/NavigationBarModule.kt`);
+    // React Native מריץ שוב את הגדרות ה-edge-to-edge של החלון (לפי ערכת הטלפון) - שומר
+    // לפני כל ציור מחזיר את הבחירה של האפליקציה, ומוסר כשהחלון נסגר
+    expect(kt).toMatch(/addOnPreDrawListener\(/);
+    expect(kt).toMatch(/removeOnPreDrawListener\(/);
+  });
+
+  test('does not set the bar colour on Android 15+ (ignored there for apps targeting 35+)', () => {
+    const kt = read(`${javaDir}/NavigationBarModule.kt`);
+    expect(kt).toMatch(/VANILLA_ICE_CREAM/);
   });
 
   test('is registered in MainApplication through its package', () => {
