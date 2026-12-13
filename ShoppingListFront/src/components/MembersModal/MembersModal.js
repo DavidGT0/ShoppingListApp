@@ -3,12 +3,12 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
   Alert,
   Share,
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
+import AppModal from '../AppModal/AppModal';
 import {
   getListMembers,
   getInviteCode,
@@ -155,12 +155,8 @@ const MembersModal = ({
   };
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
-      transparent
-      // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
-      statusBarTranslucent
-      navigationBarTranslucent
       animationType="slide"
       onRequestClose={onClose}
     >
@@ -248,7 +244,7 @@ const MembersModal = ({
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 };
 

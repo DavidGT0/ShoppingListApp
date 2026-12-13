@@ -4,11 +4,11 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  Modal,
   Alert,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import AppModal from '../AppModal/AppModal';
 import { joinListByCode } from '../../services/api';
 import { extractInviteCode } from '../../services/inviteCode';
 import { makeStyles } from './JoinListModal.styles';
@@ -50,12 +50,8 @@ const JoinListModal = ({ visible, onClose, onJoined }) => {
   };
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
-      transparent
-      // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
-      statusBarTranslucent
-      navigationBarTranslucent
       animationType="slide"
       onRequestClose={onClose}
     >
@@ -100,7 +96,7 @@ const JoinListModal = ({ visible, onClose, onJoined }) => {
           </View>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </AppModal>
   );
 };
 
