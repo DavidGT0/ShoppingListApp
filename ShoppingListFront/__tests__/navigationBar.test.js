@@ -1,6 +1,8 @@
 /* global jest, describe, beforeEach, afterEach, test, expect */
 // גרסה 1.2.1: כפתורי הניווט של המערכת (◁ ○ □) עוקבים אחרי ערכת הצבעים שנבחרה
 // באפליקציה: כהים בערכה הבהירה, בהירים בכהה. המודול הנייטיבי מוחלף במוק דרך NativeModules
+// גרסה 1.2.2: גם צבע אטום לפס (כמו סרגל הלשוניות / הגיליונות), כי MIUI מתעלם מבקשת
+// הכפתורים הכהים כשהפס שקוף
 import fs from 'fs';
 import path from 'path';
 import React from 'react';
@@ -10,8 +12,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeContext';
 import {
   NAVIGATION_BAR_MODULE,
-  setNavigationBarLight,
+  setNavigationBarTheme,
 } from '../src/services/navigationBar';
+import { light, dark } from '../src/theme/palettes';
 
 jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
   __esModule: true,
@@ -27,7 +30,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   useColorScheme.mockReturnValue('light');
   Platform.OS = 'android';
-  native = { setNavigationBarLight: jest.fn() };
+  native = { setNavigationBarTheme: jest.fn() };
   NativeModules[NAVIGATION_BAR_MODULE] = native;
 });
 afterEach(() => {
@@ -51,46 +54,50 @@ const mount = async () => {
   });
   return tree;
 };
-const calls = () => native.setNavigationBarLight.mock.calls.map(c => c[0]);
+const allArgs = () => native.setNavigationBarTheme.mock.calls;
+const calls = () => allArgs().map(c => c[0]);
 const last = () => calls()[calls().length - 1];
 
-describe('setNavigationBarLight (JS wrapper)', () => {
-  test('passes a boolean to the native module', () => {
-    setNavigationBarLight(true);
-    setNavigationBarLight(0);
-    expect(calls()).toEqual([true, false]);
+describe('setNavigationBarTheme (JS wrapper)', () => {
+  test('passes a boolean and the two colours to the native module', () => {
+    setNavigationBarTheme(true, '#FFFFFF', '#F8F9FA');
+    setNavigationBarTheme(0, '#111A2E', '#1E293B');
+    expect(allArgs()).toEqual([
+      [true, '#FFFFFF', '#F8F9FA'],
+      [false, '#111A2E', '#1E293B'],
+    ]);
   });
 
   test('does nothing (and does not throw) when the native module is missing', () => {
     delete NativeModules[NAVIGATION_BAR_MODULE];
-    expect(() => setNavigationBarLight(true)).not.toThrow();
+    expect(() => setNavigationBarTheme(true, '#FFFFFF', '#F8F9FA')).not.toThrow();
   });
 
   test('swallows a native error', () => {
-    native.setNavigationBarLight.mockImplementation(() => {
+    native.setNavigationBarTheme.mockImplementation(() => {
       throw new Error('no activity');
     });
-    expect(() => setNavigationBarLight(false)).not.toThrow();
+    expect(() => setNavigationBarTheme(false, '#111A2E', '#1E293B')).not.toThrow();
   });
 
   test('is Android only', () => {
     Platform.OS = 'ios';
-    setNavigationBarLight(true);
-    expect(native.setNavigationBarLight).not.toHaveBeenCalled();
+    setNavigationBarTheme(true, '#FFFFFF', '#F8F9FA');
+    expect(native.setNavigationBarTheme).not.toHaveBeenCalled();
   });
 });
 
 describe('ThemeProvider drives the navigation bar buttons', () => {
-  test('light theme (system light): dark buttons', async () => {
+  test('light theme (system light): dark buttons on the tab bar / sheet colours', async () => {
     await mount();
     expect(captured.isDark).toBe(false);
-    expect(calls()).toEqual([true]);
+    expect(allArgs()).toEqual([[true, light.surface, light.sheet]]);
   });
 
-  test('system dark: light buttons', async () => {
+  test('system dark: light buttons on the dark tab bar / sheet colours', async () => {
     useColorScheme.mockReturnValue('dark');
     await mount();
-    expect(calls()).toEqual([false]);
+    expect(allArgs()).toEqual([[false, dark.surface, dark.sheet]]);
   });
 
   test('switching the app theme updates the buttons each time', async () => {
@@ -149,18 +156,32 @@ describe('the native module (source)', () => {
   const read = p => fs.readFileSync(path.join(root, p), 'utf8');
   const exists = p => fs.existsSync(path.join(root, p));
 
-  test('sets the navigation bar appearance through WindowInsetsControllerCompat on the UI thread', () => {
+  test('sets an opaque bar colour and the button appearance on the UI thread', () => {
     const kt = read(`${javaDir}/NavigationBarModule.kt`);
     expect(kt).toMatch(/class NavigationBarModule\b[\s\S]*ReactContextBaseJavaModule/);
     expect(kt).toMatch(new RegExp(`NAME = "${NAVIGATION_BAR_MODULE}"`));
-    expect(kt).toMatch(/@ReactMethod\s+fun setNavigationBarLight\(isLight: Boolean\)/);
+    expect(kt).toMatch(
+      /@ReactMethod\s+fun setNavigationBarTheme\(isLight: Boolean, barColor: String, sheetColor: String\)/,
+    );
     expect(kt).toMatch(
       /WindowCompat\.getInsetsController\(window, window\.decorView\)\s*\.isAppearanceLightNavigationBars = /,
     );
+    // MIUI מתעלם מבקשת הכפתורים הכהים על פס שקוף: צבע אטום (אלפא מלא)
+    expect(kt).toMatch(/window\.navigationBarColor = /);
+    expect(kt).toMatch(/0xFF000000/);
     expect(kt).toMatch(/runOnUiThread/);
     // בלי Activity (האפליקציה ברקע / בטעינה) - שומרים את הערך ולא קורסים
-    expect(kt).toMatch(/currentActivity \?: return/);
+    expect(kt).toMatch(/currentActivity\?/);
     expect(kt).toMatch(/override fun onHostResume\(\)/);
+  });
+
+  test('also styles the windows of pop-up sheets (React Native Modal dialogs)', () => {
+    const kt = read(`${javaDir}/NavigationBarModule.kt`);
+    expect(kt).toMatch(/ExtraWindowEventListener/);
+    expect(kt).toMatch(/addExtraWindowEventListener\(this\)/);
+    expect(kt).toMatch(/removeExtraWindowEventListener\(this\)/);
+    expect(kt).toMatch(/override fun onExtraWindowCreate\(window: Window\)/);
+    expect(kt).toMatch(/override fun onExtraWindowDestroy\(window: Window\)/);
   });
 
   test('is registered in MainApplication through its package', () => {
@@ -170,13 +191,15 @@ describe('the native module (source)', () => {
     expect(read(`${javaDir}/MainApplication.kt`)).toMatch(/^\s*add\(NavigationBarPackage\(\)\)/m);
   });
 
-  test('no Kotlin source calls a deprecated bar colour setter', () => {
+  test('only the navigation bar module sets a bar colour, and never the status bar', () => {
     fs.readdirSync(path.join(root, javaDir))
       .filter(f => f.endsWith('.kt'))
       .forEach(f => {
-        expect(read(`${javaDir}/${f}`)).not.toMatch(
-          /statusBarColor|navigationBarColor|setStatusBarColor|setNavigationBarColor/,
-        );
+        const kt = read(`${javaDir}/${f}`);
+        expect(kt).not.toMatch(/statusBarColor|setStatusBarColor/);
+        if (f !== 'NavigationBarModule.kt') {
+          expect(kt).not.toMatch(/navigationBarColor|setNavigationBarColor/);
+        }
       });
   });
 });
