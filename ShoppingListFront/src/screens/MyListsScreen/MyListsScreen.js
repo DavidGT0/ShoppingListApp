@@ -7,12 +7,12 @@ import {
   FlatList,
   ActivityIndicator,
   Alert,
-  Modal,
   Share,
   RefreshControl,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import AppModal from '../../components/AppModal/AppModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -518,12 +518,8 @@ const MyListsScreen = ({ navigation }) => {
       />
 
       {/* מודאל שינוי שם רשימה */}
-      <Modal
+      <AppModal
         visible={renameModalVisible}
-        transparent
-        // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
-        statusBarTranslucent
-        navigationBarTranslucent
         animationType="slide"
         onRequestClose={() => setRenameModalVisible(false)}
       >
@@ -562,7 +558,7 @@ const MyListsScreen = ({ navigation }) => {
             </View>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
     </View>
   );
 };

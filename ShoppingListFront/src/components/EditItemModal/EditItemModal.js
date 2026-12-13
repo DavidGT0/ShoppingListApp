@@ -4,12 +4,12 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  Modal,
   ScrollView,
   Alert,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import AppModal from '../AppModal/AppModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeStyles } from './EditItemModal.styles';
 import { useStyles, useTheme } from '../../theme/ThemeContext';
@@ -169,12 +169,8 @@ const EditItemModal = ({
   };
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
-      transparent
-      // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
-      statusBarTranslucent
-      navigationBarTranslucent
       animationType="slide"
       onRequestClose={onClose}
     >
@@ -327,7 +323,7 @@ const EditItemModal = ({
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </Modal>
+    </AppModal>
   );
 };
 

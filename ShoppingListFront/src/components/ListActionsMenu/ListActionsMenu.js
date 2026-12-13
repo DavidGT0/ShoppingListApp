@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import AppModal from '../AppModal/AppModal';
 import { makeStyles } from './ListActionsMenu.styles';
 import { useStyles } from '../../theme/ThemeContext';
 import useSheetInsetStyle from '../../hooks/useSheetInsetStyle';
@@ -34,12 +35,8 @@ const ListActionsMenu = ({
   );
 
   return (
-    <Modal
+    <AppModal
       visible={!!visible}
-      transparent
-      // מקצה לקצה: המודאל נפרש מתחת לשורת המצב ולפס הניווט, והגיליון מרווח מעליו
-      statusBarTranslucent
-      navigationBarTranslucent
       animationType="fade"
       onRequestClose={onClose}
     >
@@ -62,7 +59,7 @@ const ListActionsMenu = ({
           {isOwner && option('menu_delete', 'מחיקה', onDelete, true)}
         </View>
       </TouchableOpacity>
-    </Modal>
+    </AppModal>
   );
 };
 
