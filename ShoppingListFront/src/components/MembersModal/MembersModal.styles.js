@@ -24,13 +24,15 @@ export const makeStyles = colors => StyleSheet.create({
   modalTitle: {
     ...sheetTitle(colors),
   },
-  // שורת משתתף: כרטיס רך בלי מסגרת, כמו כרטיסי הרשימה
+  // שורת משתתף: כרטיס רך עם מסגרת דקה, כי רקע החלון במצב בהיר לבן כמו הכרטיס
   memberRow: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingVertical: 12,
     paddingHorizontal: 14,
     marginBottom: 8,
