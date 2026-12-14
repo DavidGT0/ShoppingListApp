@@ -13,7 +13,8 @@ export const light = {
   primaryDark: '#1557BF',
   secondary: '#1FC9A3',
   navy: '#0F172A',
-  sheet: '#F8F9FA',
+  // לבן מלא: שורת הניווט מקבלת את צבע החלון כשהוא פתוח, ו-MIUI (שיאומי) מצייר כפתורים כהים רק על שורה לבנה לגמרי
+  sheet: '#FFFFFF',
   snackbar: '#212529',
   onSnackbar: '#FFFFFF',
   snackbarAction: '#4C8DF0',
