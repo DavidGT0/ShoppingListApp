@@ -192,3 +192,15 @@ test('a second invite press while one is pending is ignored', async () => {
   expect(shareSpy).toHaveBeenCalledTimes(1);
   expect(byTestId(tree, 'invite_button').props.disabled).toBe(false);
 });
+
+// The light sheet is pure white (for MIUI's navigation buttons), so a white member card needs an
+// outline to stay visible on it.
+test('member rows have a thin outline in both themes', () => {
+  const { makeStyles } = require('../src/components/MembersModal/MembersModal.styles');
+  const { light, dark } = require('../src/theme/palettes');
+  for (const palette of [light, dark]) {
+    const row = makeStyles(palette).memberRow;
+    expect(row.borderWidth).toBe(1);
+    expect(row.borderColor).toBe(palette.border);
+  }
+});
