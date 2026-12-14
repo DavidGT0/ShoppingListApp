@@ -6,8 +6,10 @@ import fs from 'fs';
 import path from 'path';
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
-import { BackHandler, Text, View } from 'react-native';
+import { BackHandler, NativeModules, Platform, Text, View } from 'react-native';
 import AppModal, { AppModalHost } from '../src/components/AppModal/AppModal';
+import { NAVIGATION_BAR_MODULE } from '../src/services/navigationBar';
+import { light } from '../src/theme/palettes';
 
 const { act } = ReactTestRenderer;
 
@@ -202,6 +204,42 @@ describe('onShow', () => {
     );
     await finishAnimations();
     expect(onShow).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the navigation bar strip while a window is open', () => {
+  const originalOS = Platform.OS;
+  let native;
+  beforeEach(() => {
+    Platform.OS = 'android';
+    native = { setNavigationBarTheme: jest.fn() };
+    NativeModules[NAVIGATION_BAR_MODULE] = native;
+  });
+  afterEach(() => {
+    delete NativeModules[NAVIGATION_BAR_MODULE];
+    Platform.OS = originalOS;
+  });
+  const App = ({ visible }) => (
+    <AppModalHost>
+      <AppModal visible={visible} onRequestClose={() => {}}>
+        <View />
+      </AppModal>
+    </AppModalHost>
+  );
+  const last = () => native.setNavigationBarTheme.mock.calls.slice(-1)[0];
+
+  test('nothing is sent while no window was opened (the theme provider owns that)', async () => {
+    await render(<App visible={false} />);
+    expect(native.setNavigationBarTheme).not.toHaveBeenCalled();
+  });
+
+  test('takes the sheet colour while open and the tab bar colour again after closing', async () => {
+    const tree = await render(<App visible={false} />);
+    await act(async () => tree.update(<App visible />));
+    expect(last()).toEqual([true, light.sheet, light.sheet]);
+    await act(async () => tree.update(<App visible={false} />));
+    await finishAnimations();
+    expect(last()).toEqual([true, light.surface, light.sheet]);
   });
 });
 

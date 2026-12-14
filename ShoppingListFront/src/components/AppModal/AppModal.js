@@ -15,6 +15,8 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useTheme } from '../../theme/ThemeContext';
+import { setNavigationBarTheme } from '../../services/navigationBar';
 
 // חלון קופץ בתוך החלון הראשי של האפליקציה, במקום Modal של React Native.
 // Modal באנדרואיד הוא חלון נפרד ושקוף של המערכת, וב-Xiaomi כפתורי הניווט (◁ ○ □)
@@ -52,6 +54,17 @@ export const AppModalHost = ({ children }) => {
   );
 
   const open = layers.length > 0;
+
+  // הפס של כפתורי הניווט מתחת לגיליון: בצבע הגיליון כשחלון פתוח, ובצבע סרגל הלשוניות
+  // אחרי שנסגר. עד הפתיחה הראשונה - ThemeProvider קובע לבד
+  const { colors, isDark, ready } = useTheme();
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (!ready || (!open && !wasOpen.current)) return;
+    wasOpen.current = open;
+    setNavigationBarTheme(!isDark, open ? colors.sheet : colors.surface, colors.sheet);
+  }, [open, isDark, colors, ready]);
+
   return (
     <HostContext.Provider value={api}>
       <View
