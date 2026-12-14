@@ -241,6 +241,14 @@ describe('the navigation bar strip while a window is open', () => {
     await finishAnimations();
     expect(last()).toEqual([true, light.surface, light.sheet]);
   });
+
+  // MIUI (Xiaomi) draws dark navigation buttons only on a pure white bar: with #F8F9FA under an
+  // open sheet the buttons came out faint (build 9). The light sheet and its strip are pure white.
+  test('in the light theme the strip under an open window is pure white', async () => {
+    const tree = await render(<App visible={false} />);
+    await act(async () => tree.update(<App visible />));
+    expect(last()[1]).toBe('#FFFFFF');
+  });
 });
 
 describe('source', () => {
