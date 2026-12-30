@@ -13,8 +13,6 @@ order you walk through the store.
   <img src="docs/images/shopli_6.png" width="200" alt="Dark mode">
 </p>
 
-> **Status:** version 1.2 is in closed testing on Google Play.
-
 ## Features
 
 - **Shared lists:** invite family members with a short invite code. Items anyone adds appear for
